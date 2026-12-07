@@ -1,0 +1,45 @@
+# IVIA Technologies
+
+> IVIA Technologies is the engineering company of the IVIA Solutions group, based in India and working with teams worldwide. We design, build and run software: AI agents and generative AI, web and mobile products, enterprise applications, cloud and DevOps, data platforms, cybersecurity, quality engineering and digital commerce.
+
+Contact: connect@iviasolutions.in (new projects) · support@iviasolutions.in (existing clients) · WhatsApp/phone +91 86070 70505
+Group: IVIA Solutions (https://www.iviasolutions.in) · IVIA Marketing (https://marketing.iviasolutions.in) · IVIA Studio (https://studio.iviasolutions.in)
+
+## Pages
+
+- [IVIA Technologies | AI, Software, Cloud & Data Engineering](https://tech.iviasolutions.in/): IVIA Technologies designs, builds and runs software: AI agents, web and mobile apps, cloud, data, security and commerce systems.
+- [Technology Services: AI, Software, Cloud](https://tech.iviasolutions.in/services): All 20 IVIA Technologies services across AI & agents, technology services and commerce, each with its own page and FAQ.
+- [AI Consulting, Agents & Generative AI](https://tech.iviasolutions.in/ai-services): AI strategy, data foundations, agent engineering, evals and generative AI apps, built to run safely in production.
+- [Software, Cloud & Data Engineering](https://tech.iviasolutions.in/technology-services): Strategy, architecture, product engineering, mobile, enterprise apps, cloud, security, data, design, QA and support.
+- [Digital Commerce Engineering](https://tech.iviasolutions.in/commerce-services): Storefronts, checkout, marketplace integrations, revenue analytics and order, inventory and fulfilment automation.
+- [AI Strategy & Roadmap Consulting](https://tech.iviasolutions.in/ai-strategy): Pick AI use cases by value and risk, check your data readiness, and leave with a costed roadmap your team can act on.
+- [AI Architecture & Data Foundations](https://tech.iviasolutions.in/ai-architecture): Retrieval (RAG), vector search, model gateways, data pipelines and guardrails: the platform your AI products run on.
+- [AI Agent Development Company](https://tech.iviasolutions.in/ai-agents): We build AI agents that read, decide and act inside your systems, with human approval steps, permissions and full logs.
+- [AI Evals, Safety & Governance](https://tech.iviasolutions.in/ai-evals): Evaluation suites, red-teaming, guardrails and governance so your AI is accurate, safe and compliant before and after launch.
+- [Generative AI App & Chatbot Development](https://tech.iviasolutions.in/generative-ai): Customer assistants, internal copilots, document Q&A and content tools on your data, on web, WhatsApp and inside your apps.
+- [AI UX Design for Products & Agents](https://tech.iviasolutions.in/ai-design): Design for AI features: when to show AI, how to explain it, how users correct it, and how it fits the work people already do.
+- [Technology Strategy & IT Consulting](https://tech.iviasolutions.in/digital-strategy): Technology audits, modernisation plans, vendor selection and roadmaps that tie IT spend to business goals.
+- [Software & Enterprise Architecture](https://tech.iviasolutions.in/architecture): Solution, integration and cloud architecture: APIs, microservices, event-driven systems and modernisation of legacy apps.
+- [Custom Software & Web App Development](https://tech.iviasolutions.in/product-engineering): Custom web applications, SaaS products and platforms: from MVP to scale, with tests, CI/CD and clean handover.
+- [iOS & Android App Development](https://tech.iviasolutions.in/mobile-apps): Native and cross-platform mobile apps for iOS and Android, with backends, analytics, store release and updates.
+- [ERP, CRM & System Integration](https://tech.iviasolutions.in/enterprise-apps): ERP and CRM implementation and customisation, workflow automation and integration between business systems.
+- [Cloud Migration, DevOps & CloudOps](https://tech.iviasolutions.in/cloud-devops): Cloud migration, infrastructure as code, CI/CD, Kubernetes, monitoring, cost optimisation and 24x7 cloud operations.
+- [Cybersecurity: App, Cloud & Data](https://tech.iviasolutions.in/cybersecurity): Security assessments, secure development, cloud security, identity, compliance readiness and incident response planning.
+- [Data Engineering, BI & Analytics](https://tech.iviasolutions.in/data-analytics): Data pipelines, warehouses and lakehouses, BI dashboards and data quality, so teams decide from one version of the truth.
+- [UX/UI Design Services for Products](https://tech.iviasolutions.in/ux-design): User research, information architecture, UI design, design systems and usability testing for web and mobile products.
+- [Software Testing & QA Automation](https://tech.iviasolutions.in/qa-testing): Test strategy, automated end-to-end and API tests, performance, security and accessibility testing in your CI pipeline.
+- [Application Support & Maintenance](https://tech.iviasolutions.in/managed-support): Application support, bug fixes, upgrades, monitoring and IT help with agreed response times, for software we built or inherited.
+- [E-commerce Storefronts & Checkout](https://tech.iviasolutions.in/commerce-experience): Headless and platform storefronts, mobile commerce, conversational shopping, checkout and marketplace integrations.
+- [Commerce Data & Personalisation](https://tech.iviasolutions.in/commerce-growth): Commerce data platforms, customer profiles, pricing and promotion analytics, personalisation and marketing data pipelines.
+- [Order, Inventory & Fulfilment Automation](https://tech.iviasolutions.in/commerce-operations): Order management, inventory sync, warehouse integration, product data (PIM), demand forecasting and supply chain automation.
+- [Work: Products & Sample Engagements](https://tech.iviasolutions.in/work): Products the IVIA group has built and run, plus sample engagements that show how we approach AI, cloud and commerce projects.
+- [About IVIA Technologies | Part of the IVIA Solutions Group](https://tech.iviasolutions.in/about): Who we are, how we work and how IVIA Technologies fits with IVIA Marketing and IVIA Studio in the IVIA Solutions group.
+- [Contact IVIA Technologies | Start a Project](https://tech.iviasolutions.in/contact): Tell us what you want to build. Email, WhatsApp or the form: a senior engineer replies with questions and a suggested first step.
+- [Insights: AI, Cloud & Commerce Guides](https://tech.iviasolutions.in/blog/): Practical guides from IVIA Technologies engineers on AI agents, cloud migration, commerce platforms and building software.
+- [Privacy Notice](https://tech.iviasolutions.in/privacy): How IVIA Technologies collects, uses and protects personal data from this website, the chat assistant and the contact form.
+
+## Articles
+
+- [How to choose your first AI agent use case](https://tech.iviasolutions.in/blog/choose-first-ai-agent-use-case): A practical way to pick an AI agent project that is useful, measurable and safe to start with, plus the questions to ask first.
+- [A cloud migration checklist for growing companies](https://tech.iviasolutions.in/blog/cloud-migration-checklist): What to check before, during and after moving applications to AWS, Azure or Google Cloud, so the move is calm and the bill is predictable.
+- [Headless commerce vs a platform theme: how to decide](https://tech.iviasolutions.in/blog/headless-commerce-vs-platform): When a Shopify or WooCommerce theme is enough, when headless commerce pays off, and the hidden costs to plan for.
