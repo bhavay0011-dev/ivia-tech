@@ -487,7 +487,7 @@ def seo_files():
     open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
     lines = [f'# {NAME}', '', f'> {SUMMARY}', '',
-             f'Contact: {EMAIL} (new projects) · {SUPPORT} (existing clients) · WhatsApp/phone {PHONE}',
+             f'Contact: {EMAIL} (new projects) · {SUPPORT} (existing clients) · WhatsApp {PHONE}',
              'Group: IVIA Solutions (https://www.iviasolutions.in) · IVIA Marketing (https://marketing.iviasolutions.in) · IVIA Studio (https://studio.iviasolutions.in)', '']
     for sec, test in [('Pages', lambda p: not p.startswith('/blog/') or p == '/blog/'), ('Articles', lambda p: p.startswith('/blog/') and p != '/blog/')]:
         lines += [f'## {sec}', '']
