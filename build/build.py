@@ -7,7 +7,7 @@ import content_more  # noqa: F401  registers extra services into S
 BY.update({s["slug"]: s for s in S})
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = 11  # bump on every CSS/JS change (cache-busting)
+V = 12  # bump on every CSS/JS change (cache-busting)
 TODAY = datetime.date.today().isoformat()
 MOTION = 'https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js'
 INDEXNOW = 'b7e4c19a2f6d48e0a3c5d1f9e8b27c64'
@@ -143,7 +143,7 @@ def header():
 <div class="blinds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 '''
 
-IVG = '<!--ivg--><details class="ivg"><summary><span class="ivg-d" aria-hidden="true"></span>IVIA group <small style="opacity:.8;font-weight:500">· 4 sites</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></summary><div class="ivg-m" role="navigation" aria-label="IVIA group websites"><a href="https://www.iviasolutions.in/">IVIA Solutions<small>The group</small></a><a href="https://marketing.iviasolutions.in/">IVIA Marketing<small>Ads, SEO and growth</small></a><a href="https://studio.iviasolutions.in/">IVIA Studio<small>Websites, apps and stores</small></a><a href="https://tech.iviasolutions.in/" aria-current="true">IVIA Technologies<small>AI, software, cloud and data (you are here)</small></a></div></details><!--/ivg-->'
+IVG = '<!--ivg--><details class="ivg"><summary><span class="ivg-d" aria-hidden="true"></span>IVIA group <small style="opacity:.8;font-weight:500">· 3 sites</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></summary><div class="ivg-m" role="navigation" aria-label="IVIA group websites"><a class="ivg-h" href="https://www.iviasolutions.in/"><small>Parent company</small>IVIA Solutions<small>One group, three companies</small></a><p class="ivg-l">Our companies</p><a href="https://marketing.iviasolutions.in/">IVIA Marketing<small>Ads, SEO and growth</small></a><a href="https://studio.iviasolutions.in/">IVIA Studio<small>Websites, apps and stores</small></a><a href="https://tech.iviasolutions.in/" aria-current="true">IVIA Technologies<small>AI, software, cloud and data (you are here)</small></a></div></details><!--/ivg-->'
 def footer():
     cols = ''
     for p, P in PRACTICES.items():
