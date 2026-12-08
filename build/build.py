@@ -216,7 +216,7 @@ def home():
         cards = ''.join(svc_card(s) for s in S if s['practice'] == p)
         panels += f'<div class="sw-panel" role="tabpanel" id="pan-{p}" aria-labelledby="tab-{p}"{"" if i == 0 else " hidden"}><div class="sw-head"><p class="sw-ans">{E(P["answer"])}</p><a class="link" href="{PP[p]}">{E(P["name"])} overview {ic("arrow")}</a></div><div class="cards">{cards}</div></div>'
     work = ''.join(work_card(w) for w in WORK[:3])
-    posts = ''.join(post_card(b) for b in BLOG)
+    posts = ''.join(post_card(b) for b in BLOG[:3])
     inds = ''.join(f'<li data-r>{E(n)}</li>' for n in INDUSTRIES)
     prin = ''.join(f'<li data-r><h3>{E(t)}</h3><p>{E(d)}</p></li>' for t, d in PRINCIPLES)
     graph = [org_node(), {'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': NAME, 'publisher': {'@id': ORG}, 'inLanguage': 'en-IN'},
@@ -433,7 +433,7 @@ def blog_post(b):
         if kind == 'p': body += f'<p>{E(v)}</p>'
         elif kind == 'h2': body += f'<h2>{E(v)}</h2>'
         elif kind == 'ul': body += '<ul>' + ''.join(f'<li>{E(x)}</li>' for x in v) + '</ul>'
-    others = ''.join(post_card(x) for x in BLOG if x is not b)
+    others = ''.join(post_card(x) for x in [y for y in BLOG if y is not b][:3])
     graph = [org_node(), page_node(path, title, b['desc']), crumbs_node(items),
              {'@type': 'BlogPosting', '@id': SITE + path + '#post', 'headline': b['title'], 'description': b['desc'], 'url': SITE + path,
               'datePublished': pub, 'dateModified': mod, 'author': {'@id': ORG}, 'publisher': {'@id': ORG},
