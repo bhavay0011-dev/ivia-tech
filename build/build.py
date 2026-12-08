@@ -7,7 +7,7 @@ import content_more  # noqa: F401  registers extra services into S
 BY.update({s["slug"]: s for s in S})
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = 5  # bump on every CSS/JS change (cache-busting)
+V = 7  # bump on every CSS/JS change (cache-busting)
 TODAY = datetime.date.today().isoformat()
 MOTION = 'https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js'
 INDEXNOW = 'b7e4c19a2f6d48e0a3c5d1f9e8b27c64'
@@ -222,13 +222,13 @@ def home():
     graph = [org_node(), {'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': NAME, 'publisher': {'@id': ORG}, 'inLanguage': 'en-IN'},
              page_node(path, title, desc), faq_node(HOME_FAQ)]
     html = head(path, title, desc, graph, cls='home', key='home') + f'''<main id="main">
-<section class="hero"><div class="skull" aria-hidden="true"><div class="skull-in"><div class="skull-drop"><picture><source media="(max-width:899px)" srcset="/assets/head-900.webp" width="900" height="600"><img src="/assets/head-1800.webp" width="1800" height="1201" alt="" fetchpriority="high" decoding="async"></picture><span class="chip"><i></i></span></div></div></div>
+<section class="hero qh"><div class="qh-pin"><div class="qh-stage" aria-hidden="true"><div class="qh-cam"><div class="qh-drop"><div class="qh-obj"><div class="qh-l l1"></div><div class="qh-l l2"><svg viewBox="0 0 200 200"><path d="M150.0 100.0L186.0 100.0"/><circle cx="186.0" cy="100.0" r="2.2"/><path d="M148.7 111.1L170.2 116.0"/><circle cx="170.2" cy="116.0" r="2.2"/><path d="M145.0 121.7L177.5 137.3"/><circle cx="177.5" cy="137.3" r="2.2"/><path d="M139.1 131.2L156.3 144.9"/><circle cx="156.3" cy="144.9" r="2.2"/><path d="M131.2 139.1L153.6 167.2"/><circle cx="153.6" cy="167.2" r="2.2"/><path d="M121.7 145.0L131.2 164.9"/><circle cx="131.2" cy="164.9" r="2.2"/><path d="M111.1 148.7L119.1 183.8"/><circle cx="119.1" cy="183.8" r="2.2"/><path d="M100.0 150.0L100.0 172.0"/><circle cx="100.0" cy="172.0" r="2.2"/><path d="M88.9 148.7L80.9 183.8"/><circle cx="80.9" cy="183.8" r="2.2"/><path d="M78.3 145.0L68.8 164.9"/><circle cx="68.8" cy="164.9" r="2.2"/><path d="M68.8 139.1L46.4 167.2"/><circle cx="46.4" cy="167.2" r="2.2"/><path d="M60.9 131.2L43.7 144.9"/><circle cx="43.7" cy="144.9" r="2.2"/><path d="M55.0 121.7L22.5 137.3"/><circle cx="22.5" cy="137.3" r="2.2"/><path d="M51.3 111.1L29.8 116.0"/><circle cx="29.8" cy="116.0" r="2.2"/><path d="M50.0 100.0L14.0 100.0"/><circle cx="14.0" cy="100.0" r="2.2"/><path d="M51.3 88.9L29.8 84.0"/><circle cx="29.8" cy="84.0" r="2.2"/><path d="M55.0 78.3L22.5 62.7"/><circle cx="22.5" cy="62.7" r="2.2"/><path d="M60.9 68.8L43.7 55.1"/><circle cx="43.7" cy="55.1" r="2.2"/><path d="M68.8 60.9L46.4 32.8"/><circle cx="46.4" cy="32.8" r="2.2"/><path d="M78.3 55.0L68.8 35.1"/><circle cx="68.8" cy="35.1" r="2.2"/><path d="M88.9 51.3L80.9 16.2"/><circle cx="80.9" cy="16.2" r="2.2"/><path d="M100.0 50.0L100.0 28.0"/><circle cx="100.0" cy="28.0" r="2.2"/><path d="M111.1 51.3L119.1 16.2"/><circle cx="119.1" cy="16.2" r="2.2"/><path d="M121.7 55.0L131.2 35.1"/><circle cx="131.2" cy="35.1" r="2.2"/><path d="M131.2 60.9L153.6 32.8"/><circle cx="153.6" cy="32.8" r="2.2"/><path d="M139.1 68.8L156.3 55.1"/><circle cx="156.3" cy="55.1" r="2.2"/><path d="M145.0 78.3L177.5 62.7"/><circle cx="177.5" cy="62.7" r="2.2"/><path d="M148.7 88.9L170.2 84.0"/><circle cx="170.2" cy="84.0" r="2.2"/><circle cx="100" cy="100" r="50" fill="none" stroke-width="3"/><circle cx="100" cy="100" r="34" fill="none" stroke-width="1" opacity=".6"/></svg></div><div class="qh-l l3"></div><div class="qh-l l4"></div></div></div></div><ul class="qh-call"><li><b>01</b>AI agents &amp; machine learning</li><li><b>02</b>Web, mobile &amp; SaaS products</li><li><b>03</b>Cloud, data &amp; security</li><li><b>04</b>Commerce &amp; payments</li></ul></div>
 <div class="wrap hero-in">
 <h1 class="h-xl" data-words>Software that runs your business</h1>
 <p class="hero-sub" data-r>AI agents, web and mobile products, cloud, data, security and commerce systems. Planned, built and run by one senior team, the engineering company of the IVIA Solutions group.</p>
 </div>
 <div class="wrap hero-bar"><a class="cue" href="#what">[ Scroll to explore ]</a><a class="btn wh" href="/contact">Start a project {ic("plus")}</a>
-<nav class="hero-soc" aria-label="Quick contact"><a href="https://wa.me/{WA}">WA</a><a href="mailto:{EMAIL}">Email</a><a href="tel:{PHONE_E164}">Call</a></nav></div></section>
+<nav class="hero-soc" aria-label="Quick contact"><a href="https://wa.me/{WA}">WA</a><a href="mailto:{EMAIL}">Email</a><a href="tel:{PHONE_E164}">Call</a></nav></div></div></section>
 {marquee()}
 <section class="sec dark" id="what"><div class="wrap two">
 <div><p class="kicker">In one paragraph</p><h2 class="h2" data-words>What is IVIA Technologies?</h2></div>

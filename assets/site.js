@@ -283,20 +283,33 @@
       host.addEventListener('pointerleave', function () { mx = my = -1e4; });
     }
   }
-  /* ---------- skull hero: head drops in (CSS), scroll zooms into the forehead chip */
+  /* ---------- chip hero: scroll zooms into the chip, tilts it, then splits it into labelled layers */
   safe(function () {
-    var hero = $('.hero'), sk = $('.skull-in');
-    if (!hero || !sk || calm || lite || !M || !M.scroll) return;
-    M.scroll(M.animate(sk, { scale: [1, 5.5], opacity: [1, 1, 0] }, { ease: 'linear', offset: [0, 0.8, 1] }), { target: hero, offset: ['start start', 'end start'] });
+    var hero = $('.hero.qh');
+    if (!hero || calm || lite || !M || !M.scroll) return;
+    var cam = $('.qh-cam'), obj = $('.qh-obj'), L = $$('.qh-l', hero), calls = $$('.qh-call li', hero), txt = [$('.hero-in', hero), $('.hero-bar', hero)];
+    var seg = function (p, a, b) { return Math.min(1, Math.max(0, (p - a) / (b - a))); };
+    var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var last = -1;
+    M.scroll(function (p) {
+      if (Math.abs(p - last) < .0005) return; last = p;
+      var zin = ease(seg(p, 0, .28)), zout = ease(seg(p, .3, .55)), tilt = ease(seg(p, .3, .6)), ex = ease(seg(p, .55, .85));
+      var sc = 1 + 1.5 * zin - 1.6 * zout, cs = obj.offsetWidth / 400;
+      cam.style.transform = 'translate(' + (-12 * tilt).toFixed(2) + 'vw,' + (10 * ex).toFixed(2) + 'vh) scale(' + sc.toFixed(3) + ')';
+      obj.style.transform = 'rotateX(' + (58 * tilt).toFixed(2) + 'deg) rotateZ(' + (-38 * tilt).toFixed(2) + 'deg)';
+      L.forEach(function (l, i) { l.style.transform = 'translateZ(' + (i * 85 * cs * ex).toFixed(1) + 'px)'; });
+      var f = seg(p, 0, .18);
+      txt.forEach(function (t) { if (t) { t.style.opacity = (1 - f).toFixed(3); t.style.transform = 'translateY(' + (-60 * f).toFixed(1) + 'px)'; t.style.visibility = f > .99 ? 'hidden' : ''; } });
+      var right = 0; L.forEach(function (l) { right = Math.max(right, l.getBoundingClientRect().right); });
+      calls.forEach(function (c, i) {
+        var o = seg(p, .7 + i * .05, .8 + i * .05);
+        c.style.opacity = o.toFixed(3);
+        if (o > 0) { var r = L[i].getBoundingClientRect(); c.style.transform = 'translate(' + Math.round(right + 24 + 20 * (1 - o)) + 'px,' + Math.round(r.top + r.height / 2 - 8) + 'px)'; }
+      });
+    }, { target: hero, offset: ['start start', 'end end'] });
   });
   safe(function () { $$('.phero .field').forEach(function (c) { circuit(c, 'field'); }); });
 
-  /* ---------- hero drifts up and fades as you scroll past (Motion scroll-linked) */
-  safe(function () {
-    var hero = $('.hero'), inner = $('.hero-in');
-    if (!hero || !inner || calm || lite || !M || !M.scroll) return;
-    M.scroll(M.animate(inner, { y: [0, -90], opacity: [1, 0.15] }, { ease: 'linear' }), { target: hero, offset: ['start start', 'end start'] });
-  });
 
   /* ---------- velocity marquee: speeds up with scroll speed, reverses with scroll direction */
   safe(function () {
