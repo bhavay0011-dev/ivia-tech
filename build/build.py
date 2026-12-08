@@ -3,9 +3,11 @@
 import json, os, re, subprocess, datetime
 from html import escape as E
 from content import *
+import content_more  # noqa: F401  registers extra services into S
+BY.update({s["slug"]: s for s in S})
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = 4  # bump on every CSS/JS change (cache-busting)
+V = 5  # bump on every CSS/JS change (cache-busting)
 TODAY = datetime.date.today().isoformat()
 MOTION = 'https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js'
 INDEXNOW = 'b7e4c19a2f6d48e0a3c5d1f9e8b27c64'
@@ -37,6 +39,9 @@ I = {
  'call': '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
  'wa': '<path d="M3.5 20.5l1.3-4.4A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.6-2.6l.8-1-1-2z"/>',
  'plus': '<path d="M12 5v14M5 12h14"/>',
+ 'cpu': '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+ 'eye': '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ 'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
 }
 def ic(n, cls='ic'): return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{I[n]}</svg>'
 
@@ -138,6 +143,7 @@ def header():
 <div class="blinds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 '''
 
+IVG = '<!--ivg--><details class="ivg"><summary><span class="ivg-d" aria-hidden="true"></span>IVIA group<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></summary><div class="ivg-m" role="navigation" aria-label="IVIA group websites"><a href="https://www.iviasolutions.in/">IVIA Solutions<small>The group</small></a><a href="https://marketing.iviasolutions.in/">IVIA Marketing<small>Ads, SEO and growth</small></a><a href="https://studio.iviasolutions.in/">IVIA Studio<small>Websites, apps and stores</small></a><a href="https://tech.iviasolutions.in/" aria-current="true">IVIA Technologies<small>AI, software, cloud and data (you are here)</small></a></div></details><!--/ivg-->'
 def footer():
     cols = ''
     for p, P in PRACTICES.items():
@@ -153,6 +159,7 @@ def footer():
 </div>
 <div class="ft-bot"><span>© {datetime.date.today().year} {NAME}, part of the IVIA Solutions group. India, working worldwide.</span><span>AI · Software · Cloud · Data · Security · Commerce · SEO and GEO engineering</span></div>
 </div></footer>
+{IVG}
 </body></html>
 '''
 
@@ -174,7 +181,7 @@ def faq_html(faq, title='Common questions'):
     return f'<section class="sec light alt"><div class="wrap two"><div><p class="kicker">FAQ</p><h2 class="h2" data-words>{E(title)}</h2><p class="muted">Still unsure? <a href="/contact">Ask the team</a> or open the chat.</p></div><div class="qas">{items}</div></div></section>'
 
 def cta_band(h='Tell us what you want to build', p='A short call about your goal, users and systems. You leave with notes and a suggested first step, whether or not we work together.'):
-    return f'<section class="band"><div class="wrap band-in" data-words><h2 class="h2">{E(h)}</h2><p>{E(p)}</p><div class="cta-row"><a class="btn pri" href="/contact">Start a project {ic("plus")}</a><a class="btn ghost" href="https://wa.me/{WA}">WhatsApp us</a></div></div></section>'
+    return f'<section class="band"><div class="wrap band-in"><h2 class="h2" data-words>{E(h)}</h2><p>{E(p)}</p><div class="cta-row"><a class="btn pri" href="/contact">Start a project {ic("plus")}</a><a class="btn ghost" href="https://wa.me/{WA}">WhatsApp us</a></div></div></section>'
 
 def svc_card(s, beam=True):
     return f'<a class="card{" beam" if beam else ""}" href="/{s["slug"]}" data-r>{ic(s["icon"])}<h3>{E(s["name"])}</h3><p>{E(s["desc"])}</p><span class="more">Learn more {ic("arrow")}</span></a>'
@@ -215,7 +222,7 @@ def home():
     graph = [org_node(), {'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': NAME, 'publisher': {'@id': ORG}, 'inLanguage': 'en-IN'},
              page_node(path, title, desc), faq_node(HOME_FAQ)]
     html = head(path, title, desc, graph, cls='home', key='home') + f'''<main id="main">
-<section class="hero"><canvas id="chip" aria-hidden="true"></canvas><div class="hero-glow" aria-hidden="true"></div>
+<section class="hero"><div class="skull" aria-hidden="true"><div class="skull-in"><div class="skull-drop"><picture><source media="(max-width:899px)" srcset="/assets/head-900.webp" width="900" height="600"><img src="/assets/head-1800.webp" width="1800" height="1201" alt="" fetchpriority="high" decoding="async"></picture><span class="chip"><i></i></span></div></div></div>
 <div class="wrap hero-in">
 <h1 class="h-xl" data-words>Software that runs your business</h1>
 <p class="hero-sub" data-r>AI agents, web and mobile products, cloud, data, security and commerce systems. Planned, built and run by one senior team, the engineering company of the IVIA Solutions group.</p>
@@ -258,7 +265,7 @@ def work_card(w):
     badge = '<span class="badge live">IVIA product</span>' if w['live'] else '<span class="badge">Sample engagement</span>'
     link = f'<a class="link" href="{w["url"]}">See it live {ic("arrow")}</a>' if w.get('url') else ''
     tags = ''.join(f'<li>{E(t)}</li>' for t in w['tags'])
-    return f'<article class="card work" data-words>{badge}<p class="wk">{E(w["kind"])}</p><h3>{E(w["name"])}</h3><p>{E(w["text"])}</p><ul class="tags">{tags}</ul>{link}</article>'
+    return f'<article class="card work" data-r>{badge}<p class="wk">{E(w["kind"])}</p><h3>{E(w["name"])}</h3><p>{E(w["text"])}</p><ul class="tags">{tags}</ul>{link}</article>'
 
 def post_card(b):
     return f'<a class="card post" href="/blog/{b["slug"]}" data-r><p class="wk">{E(b["tag"])} · {b["mins"]} min read</p><h3>{E(b["title"])}</h3><p>{E(b["desc"])}</p><span class="more">Read {ic("arrow")}</span></a>'
@@ -329,7 +336,7 @@ def services_hub():
     graph = [org_node(), page_node(path, title, desc, 'CollectionPage'), crumbs_node(items),
              {'@type': 'ItemList', 'name': 'IVIA Technologies services', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': SITE + '/' + s['slug'], 'name': s['name']} for i, s in enumerate(S)]}]
     html = head(path, title, desc, graph, key='services') + f'''<main id="main">
-{phero(items, 'Services', 'Everything it takes to build and run software', 'IVIA Technologies offers 20 services in three practices: AI & Agents, Technology Services (strategy to support) and Commerce engineering.', ctas=False, extra='<div class="jump" data-r>' + ''.join(f'<a href="#{p}">{ic(P["icon"])}{E(P["name"])}</a>' for p, P in PRACTICES.items()) + '</div>')}
+{phero(items, 'Services', 'Everything it takes to build and run software', f'IVIA Technologies offers {len(S)} services in three practices: AI & Agents, Technology Services (strategy to support) and Commerce engineering.', ctas=False, extra='<div class="jump" data-r>' + ''.join(f'<a href="#{p}">{ic(P["icon"])}{E(P["name"])}</a>' for p, P in PRACTICES.items()) + '</div>')}
 {groups}
 {cta_band()}
 </main>

@@ -38,7 +38,7 @@
 
   /* ---------- headlines: words slide up out of a line mask (h1 at load, h2 when scrolled to) */
   safe(function () {
-    var heads = $$('[data-words]'), seen = null;
+    var heads = $$('[data-words]').filter(function (h) { return !h.children.length; }), seen = null; // text-only: never flatten cards or links
     var play = function (h) {
       var inner = $$('.w > span', h);
       if (M && M.animate) M.animate(inner, { y: ['105%', '0%'] }, { duration: 1.1, delay: M.stagger(0.07, { startDelay: h.tagName === 'H1' ? 0.2 : 0 }), ease: [0.76, 0, 0.24, 1] });
@@ -283,7 +283,12 @@
       host.addEventListener('pointerleave', function () { mx = my = -1e4; });
     }
   }
-  safe(function () { var c = $('#chip'); if (c) circuit(c, 'chip'); });
+  /* ---------- skull hero: head drops in (CSS), scroll zooms into the forehead chip */
+  safe(function () {
+    var hero = $('.hero'), sk = $('.skull-in');
+    if (!hero || !sk || calm || lite || !M || !M.scroll) return;
+    M.scroll(M.animate(sk, { scale: [1, 5.5], opacity: [1, 1, 0] }, { ease: 'linear', offset: [0, 0.8, 1] }), { target: hero, offset: ['start start', 'end start'] });
+  });
   safe(function () { $$('.phero .field').forEach(function (c) { circuit(c, 'field'); }); });
 
   /* ---------- hero drifts up and fades as you scroll past (Motion scroll-linked) */

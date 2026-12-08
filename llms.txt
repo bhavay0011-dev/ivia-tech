@@ -32,6 +32,21 @@ Group: IVIA Solutions (https://www.iviasolutions.in) · IVIA Marketing (https://
 - [E-commerce Storefronts & Checkout](https://tech.iviasolutions.in/commerce-experience): Headless and platform storefronts, mobile commerce, conversational shopping, checkout and marketplace integrations.
 - [Commerce Data & Personalisation](https://tech.iviasolutions.in/commerce-growth): Commerce data platforms, customer profiles, pricing and promotion analytics, personalisation and marketing data pipelines.
 - [Order, Inventory & Fulfilment Automation](https://tech.iviasolutions.in/commerce-operations): Order management, inventory sync, warehouse integration, product data (PIM), demand forecasting and supply chain automation.
+- [Machine Learning & MLOps Services](https://tech.iviasolutions.in/ml-mlops): Forecasting, scoring and recommendation models, with pipelines to train, deploy, monitor and retrain them safely.
+- [Document AI & Computer Vision Services](https://tech.iviasolutions.in/document-ai): Extract data from invoices, KYC files, forms and photos, check it, and push it into your systems with a human review step.
+- [Intelligent Automation & Workflow AI](https://tech.iviasolutions.in/intelligent-automation): Automate approvals, data entry, reports and hand-offs across your apps with workflow tools, scripts and AI steps.
+- [Legacy Application Modernization](https://tech.iviasolutions.in/app-modernization): Re-platform, refactor or rebuild legacy apps and move them to the cloud in safe steps, without stopping the business.
+- [API & Microservices Development](https://tech.iviasolutions.in/api-development): Design and build REST and GraphQL APIs, microservices and event-driven systems with docs, security and versioning.
+- [SaaS Product Development Services](https://tech.iviasolutions.in/saas-development): Build multi-tenant SaaS products with sign-up, billing, roles, admin and analytics, from MVP to scale.
+- [IoT Development & Connected Devices](https://tech.iviasolutions.in/iot-solutions): Connect sensors, machines and devices to the cloud, with device apps, data pipelines, alerts and dashboards.
+- [BI & Dashboard Development](https://tech.iviasolutions.in/bi-dashboards): Power BI, Looker and Metabase dashboards on a clean data model, with one definition of every KPI.
+- [CRM & Marketing Technology Services](https://tech.iviasolutions.in/crm-martech): Set up and integrate Salesforce, HubSpot or Zoho, lead routing, customer data and marketing automation.
+- [SRE & Performance Engineering](https://tech.iviasolutions.in/sre-performance): Make apps and sites faster and steadier with load tests, Core Web Vitals work, monitoring, on-call and cost tuning.
+- [Dedicated Development Teams](https://tech.iviasolutions.in/dedicated-teams): Add senior engineers, designers, QA and PMs to your team by the month, working in your tools and timezone overlap.
+- [Headless & Composable Commerce](https://tech.iviasolutions.in/headless-commerce): Headless storefronts on Shopify, commercetools or Medusa with fast front ends, a CMS and search you control.
+- [Marketplace & ONDC Integration Services](https://tech.iviasolutions.in/marketplace-integration): Connect Amazon, Flipkart, Myntra, ONDC and quick-commerce channels to one catalogue, stock and order system.
+- [Payments & Checkout Integration](https://tech.iviasolutions.in/payments-checkout): Integrate UPI, cards, wallets, BNPL and subscriptions with Razorpay, Stripe or PayU, and fix checkout drop-off.
+- [Personalisation & Loyalty Programs](https://tech.iviasolutions.in/personalization): Product recommendations, personalised content, loyalty points and referral programs built on your customer data.
 - [Work: Products & Sample Engagements](https://tech.iviasolutions.in/work): Products the IVIA group has built and run, plus sample engagements that show how we approach AI, cloud and commerce projects.
 - [About IVIA Technologies | Part of the IVIA Solutions Group](https://tech.iviasolutions.in/about): Who we are, how we work and how IVIA Technologies fits with IVIA Marketing and IVIA Studio in the IVIA Solutions group.
 - [Contact IVIA Technologies | Start a Project](https://tech.iviasolutions.in/contact): Tell us what you want to build. Email, WhatsApp or the form: a senior engineer replies with questions and a suggested first step.
