@@ -67,7 +67,7 @@ var IVIA_CHAT = {
   launch.id = 'ivc-launch'; launch.type = 'button';
   launch.setAttribute('aria-label', 'Open chat with ' + PS.short); launch.setAttribute('aria-expanded', 'false'); launch.setAttribute('aria-controls', 'ivc');
   launch.dataset.cursor = 'Chat';
-  launch.innerHTML = '<span class="eyes"><img src="/assets/logo.png" width="36" height="22" alt=""></span><span class="x">×</span><span class="nm">Ask Ivvy</span>';
+  launch.innerHTML = '<span class="eyes"><i></i><i></i></span><span class="x">×</span><span class="nm">Ask Ivvy</span>';
   var tip = D.createElement('div'); tip.id = 'ivc-tip'; tip.setAttribute('role', 'status');
   tip.innerHTML = '<span></span><button type="button" aria-label="Dismiss">×</button>';
   tip.firstChild.textContent = PS.tip;

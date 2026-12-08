@@ -301,8 +301,8 @@
       var ph = small.matches;
       var zin = ease(seg(p, .08, .3)), zout = ease(seg(p, .48, .64)), tilt = ease(seg(p, .48, .68)), ex = ease(seg(p, .6, .82));
       // camera: desktop moves the chip left for screen 2 and to the centre for screen 3; phones keep it centred
-      var x = ph ? 0 : (-28 * zin + 16 * zout), y = ph ? (6 * zin - 8 * zout) : (6 * zin + 4 * ex);
-      var sc = ph ? (1 + .75 * zin - .95 * zout) : (1 + .7 * zin - .8 * zout);
+      var x = ph ? 0 : (-28 * zin + 16 * zout), y = ph ? (3 * zin - 5 * zout) : (6 * zin + 4 * ex);
+      var sc = ph ? (1 + .15 * zin - .35 * zout) : (1 + .7 * zin - .8 * zout);
       cam.style.transform = 'translate(' + x.toFixed(2) + 'vw,' + y.toFixed(2) + 'vh) scale(' + sc.toFixed(3) + ')';
       obj.style.transform = 'rotateX(' + (58 * tilt).toFixed(2) + 'deg) rotateZ(' + (-38 * tilt).toFixed(2) + 'deg)';
       var cs = obj.offsetWidth / 400, gap = ph ? 70 : 85;
