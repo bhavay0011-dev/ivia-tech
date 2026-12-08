@@ -3,7 +3,7 @@
 - **Site:** https://tech.iviasolutions.in (GitHub Pages, CNAME in repo)
 - **What:** the engineering company of the IVIA Solutions group. Full-service technology partner: AI (strategy, architecture, agents, evals, generative AI, AI design), engineering (digital strategy, architecture, product, mobile, enterprise apps, cloud/DevOps, security, data, UX, QA, managed support) and commerce (experience, growth, operations). Scope mirrors mindstix.com; all copy written fresh.
 - **Group:** parent hub www.iviasolutions.in · IVIA Marketing (marketing.iviasolutions.in) · IVIA Studio (studio.iviasolutions.in)
-- **Contacts:** connect@iviasolutions.in (enquiries), support@iviasolutions.in (existing clients), WhatsApp/phone +91 86070 70505
+- **Contacts:** connect@iviasolutions.in (enquiries), support@iviasolutions.in (existing clients), WhatsApp/phone +91 86 07 07 05 05
 - **Look:** visual reference "Quantum Human" (MotionSites): black home, dark heroes, light inner bodies. Animations are new, not reused from Studio or Marketing.
 - **Rules:** no invented clients, stats or reviews. Sample engagements are labelled "Sample engagement". SEO and GEO on every page. Chat assistant (persona `tech`) via the shared Worker.
 - **Tracking:** GA4 G-GDV2GVXPKS, Meta Pixel 1299160462262289, Clarity vr3gfchndq (shared with Studio).

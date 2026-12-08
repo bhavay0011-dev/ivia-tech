@@ -283,30 +283,50 @@
       host.addEventListener('pointerleave', function () { mx = my = -1e4; });
     }
   }
-  /* ---------- chip hero: scroll zooms into the chip, tilts it, then splits it into labelled layers */
+  /* ---------- chip hero: one pinned scene over three screens (also on phones)
+     1 hero, chip whole  ->  2 camera zooms into the chip, text beside it  ->  3 chip tilts and splits into labelled layers */
   safe(function () {
     var hero = $('.hero.qh');
-    if (!hero || calm || lite || !M || !M.scroll) return;
-    var cam = $('.qh-cam'), obj = $('.qh-obj'), L = $$('.qh-l', hero), calls = $$('.qh-call li', hero), txt = [$('.hero-in', hero), $('.hero-bar', hero)];
+    if (!hero || !M || !M.scroll) return;
+    var cam = $('.qh-cam'), obj = $('.qh-obj'), L = $$('.qh-l', hero), calls = $$('.qh-call li', hero),
+        txt = [$('.hero-in', hero), $('.hero-bar', hero)], p2 = $('.qp2', hero), p3 = $('.qp3', hero), dots = $$('.qh-dots li', hero), callBox = $('.qh-call', hero);
+    var small = matchMedia('(max-width: 899px)');
     var seg = function (p, a, b) { return Math.min(1, Math.max(0, (p - a) / (b - a))); };
     var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var show = function (el, o, dy) { if (!el) return; el.style.opacity = o.toFixed(3); el.style.visibility = o < .01 ? 'hidden' : 'visible'; el.style.transform = 'translateY(' + ((1 - o) * dy).toFixed(1) + 'px)'; };
+    var band = function (p, a, b, c, d) { return Math.min(seg(p, a, b), 1 - seg(p, c, d)); };
     var last = -1;
-    M.scroll(function (p) {
-      if (Math.abs(p - last) < .0005) return; last = p;
-      var zin = ease(seg(p, 0, .28)), zout = ease(seg(p, .3, .55)), tilt = ease(seg(p, .3, .6)), ex = ease(seg(p, .55, .85));
-      var sc = 1 + 1.5 * zin - 1.6 * zout, cs = obj.offsetWidth / 400;
-      cam.style.transform = 'translate(' + (-12 * tilt).toFixed(2) + 'vw,' + (10 * ex).toFixed(2) + 'vh) scale(' + sc.toFixed(3) + ')';
+    function draw(p) {
+      if (Math.abs(p - last) < .0004) return; last = p;
+      var ph = small.matches;
+      var zin = ease(seg(p, .08, .3)), zout = ease(seg(p, .48, .64)), tilt = ease(seg(p, .48, .68)), ex = ease(seg(p, .6, .82));
+      // camera: desktop moves the chip left for screen 2 and to the centre for screen 3; phones keep it centred
+      var x = ph ? 0 : (-28 * zin + 16 * zout), y = ph ? (6 * zin - 8 * zout) : (6 * zin + 4 * ex);
+      var sc = ph ? (1 + .75 * zin - .95 * zout) : (1 + .7 * zin - .8 * zout);
+      cam.style.transform = 'translate(' + x.toFixed(2) + 'vw,' + y.toFixed(2) + 'vh) scale(' + sc.toFixed(3) + ')';
       obj.style.transform = 'rotateX(' + (58 * tilt).toFixed(2) + 'deg) rotateZ(' + (-38 * tilt).toFixed(2) + 'deg)';
-      L.forEach(function (l, i) { l.style.transform = 'translateZ(' + (i * 85 * cs * ex).toFixed(1) + 'px)'; });
-      var f = seg(p, 0, .18);
+      var cs = obj.offsetWidth / 400, gap = ph ? 70 : 85;
+      L.forEach(function (l, i) { l.style.transform = 'translateZ(' + (i * gap * cs * ex).toFixed(1) + 'px)'; });
+      var f = seg(p, .02, .14);
       txt.forEach(function (t) { if (t) { t.style.opacity = (1 - f).toFixed(3); t.style.transform = 'translateY(' + (-60 * f).toFixed(1) + 'px)'; t.style.visibility = f > .99 ? 'hidden' : ''; } });
-      var right = 0; L.forEach(function (l) { right = Math.max(right, l.getBoundingClientRect().right); });
-      calls.forEach(function (c, i) {
-        var o = seg(p, .7 + i * .05, .8 + i * .05);
-        c.style.opacity = o.toFixed(3);
-        if (o > 0) { var r = L[i].getBoundingClientRect(); c.style.transform = 'translate(' + Math.round(right + 24 + 20 * (1 - o)) + 'px,' + Math.round(r.top + r.height / 2 - 8) + 'px)'; }
-      });
-    }, { target: hero, offset: ['start start', 'end end'] });
+      show(p2, band(p, .24, .32, .44, .52), 40);
+      show(p3, seg(p, .72, .82), 40);
+      if (ph) {
+        hero.style.setProperty('--callh', callBox.offsetHeight + 16 + 'px');
+        calls.forEach(function (c, i) { var o = seg(p, .74 + i * .03, .82 + i * .03); c.style.opacity = o.toFixed(3); c.style.transform = 'translateY(' + ((1 - o) * 14).toFixed(1) + 'px)'; });
+      } else {
+        var right = 0; L.forEach(function (l) { right = Math.max(right, l.getBoundingClientRect().right); });
+        calls.forEach(function (c, i) {
+          var o = seg(p, .7 + i * .04, .78 + i * .04);
+          c.style.opacity = o.toFixed(3);
+          if (o > 0) { var r = L[i].getBoundingClientRect(); c.style.transform = 'translate(' + Math.round(right + 24 + 20 * (1 - o)) + 'px,' + Math.round(r.top + r.height / 2 - 8) + 'px)'; }
+        });
+      }
+      var step = p < .2 ? 0 : p < .58 ? 1 : 2;
+      dots.forEach(function (d, i) { d.classList.toggle('on', i === step); });
+    }
+    M.scroll(draw, { target: hero, offset: ['start start', 'end end'] });
+    small.addEventListener && small.addEventListener('change', function () { last = -1; });
   });
   safe(function () { $$('.phero .field').forEach(function (c) { circuit(c, 'field'); }); });
 

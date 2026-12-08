@@ -90,3 +90,8 @@
 @keyframes ivcBob{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
 .menu-open #ivc-launch,.menu-open #ivc,.menu-open #ivc-tip{opacity:0!important;pointer-events:none!important;visibility:hidden}
 @media (max-width:700px){#ivc-launch{width:52px;height:52px;right:14px;bottom:14px}#ivc-tip{right:76px;bottom:16px;max-width:190px;font-size:12.5px;padding:11px 32px 11px 13px}}
+
+/* real logo */
+#ivc-launch{background:#05070b;border:1.5px solid var(--c-ac)}
+#ivc-launch .eyes img{width:36px;height:auto;display:block}
+#ivc-launch .x{color:var(--c-tx)}

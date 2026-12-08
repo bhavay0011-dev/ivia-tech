@@ -465,8 +465,13 @@ body{font-weight:400}
 @media (min-width:861px) and (max-height:1150px){.mg li small{display:none}.mg li a{padding:6px 10px}.mg-h{margin-bottom:8px}}
 
 
-/* chip hero: a glass processor drops in, the camera zooms into it on scroll, it tilts and splits into labelled layers */
-.hero.qh{display:block;padding:0;height:320vh;overflow:clip;background:#000}
+
+
+
+/* chip hero: one pinned scene across three screens, like the Quantum Human reference.
+   1 hero: the glass chip drops in.  2 the camera zooms into the chip, text on the side.  3 the chip tilts and splits into labelled layers.
+   Same scene on phones (CSS transforms only, no WebGL). */
+.hero.qh{display:block;padding:0;height:460vh;overflow:clip;background:#000}
 .hero.qh:after{display:none}
 .qh-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-top:120px;overflow:hidden;background:radial-gradient(55% 65% at 62% 42%,#0d1a36 0%,#060a14 45%,#000 80%)}
 .qh-pin:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.5) 26%,rgba(0,0,0,0) 55%)}
@@ -485,37 +490,64 @@ body{font-weight:400}
 .l3:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%);background-size:250% 100%;animation:qhsheen 5s ease-in-out 1.6s infinite}
 .l4{inset:24%;border-radius:50%;border:calc(var(--cs) * .055) solid rgba(232,242,255,.8);box-shadow:0 0 30px rgba(190,222,255,.45),inset 0 0 24px rgba(190,222,255,.4)}
 .qh-call{position:absolute;inset:0;margin:0;padding:0;list-style:none;z-index:2;pointer-events:none}
-.qh-call li{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.2;color:#dbe6f7;opacity:0;white-space:nowrap;text-transform:uppercase}
-.qh-call li:before{content:"";width:48px;height:1px;background:linear-gradient(90deg,rgba(142,197,255,0),#8ec5ff)}
+.qh-call li{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.25;color:#dbe6f7;opacity:0;white-space:nowrap;text-transform:uppercase}
+.qh-call li:before{content:"";flex:none;width:48px;height:1px;background:linear-gradient(90deg,rgba(142,197,255,0),#8ec5ff)}
 .qh-call b{font-weight:500;color:var(--ac)}
 .qh .hero-in,.qh .hero-bar{position:relative;z-index:2}
+/* text screens 2 and 3 live inside the pinned scene */
+.qh-panel{position:absolute;z-index:2;opacity:0;visibility:hidden;max-width:520px}
+.qh-panel .h2{margin:.25em 0 .45em}
+.qh-panel p:not(.kicker){color:#b3b9c5;font-size:clamp(15px,1.25vw,19px);line-height:1.55;margin:0 0 1.2em}
+.qp2{right:5vw;top:50%;translate:0 -50%;width:min(34vw,500px)}
+.qp3{left:clamp(16px,4vw,64px);top:50%;translate:0 -50%;width:min(30vw,420px)}
+.qh-dots{position:absolute;right:clamp(12px,2vw,28px);top:50%;translate:0 -50%;z-index:2;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.qh-dots li{width:6px;height:6px;border-radius:50%;background:rgba(238,242,248,.25);transition:background .3s,transform .3s}
+.qh-dots li.on{background:var(--ac);transform:scale(1.5)}
 @keyframes qhdrop{from{transform:translateY(-75vh) rotateX(35deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes qhpulse{0%,100%{opacity:.75}50%{opacity:1}}
 @keyframes qhsheen{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}
-/* phones and tablets: no pinned scroll; the chip drops in, then opens into its layers once */
-@media (max-width:899px),(hover:none){
-  .hero.qh{height:auto}
-  .qh-pin{position:relative}
-  .qh-stage{--cs:min(54vw,300px)}
-  .qh-cam{left:50%;top:34%}
-  .qh-obj{animation:qhtilt 1.4s cubic-bezier(.65,0,.35,1) 1.7s both}
-  .l2{animation:qhz2 1.2s cubic-bezier(.65,0,.35,1) 2.5s both}
-  .l3{animation:qhz3 1.2s cubic-bezier(.65,0,.35,1) 2.5s both}
-  .l4{animation:qhz4 1.2s cubic-bezier(.65,0,.35,1) 2.5s both}
-  .qh-call{display:none}
+/* phones and small tablets: same three screens, stacked layout */
+@media (max-width:899px){
+  .qh-pin{padding-top:96px}
+  .qh-stage{--cs:min(52vw,250px,30svh)}
+  .qh-cam{left:50%;top:31%}
+  .qp2,.qp3{left:20px;right:20px;width:auto;max-width:none;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));translate:none}
+  .qp3{bottom:calc(84px + env(safe-area-inset-bottom) + var(--callh,0px))}
+  .qh-panel .h2{font-size:clamp(26px,7.4vw,34px)}
+  .qh-panel p:not(.kicker){font-size:15px;margin-bottom:.8em}
+  .qh-call{inset:auto 20px calc(70px + env(safe-area-inset-bottom)) 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+  .qh-call li{position:static;white-space:normal;font-size:12px;gap:6px;align-items:flex-start}
+  .qh-call li:before{display:none}
+  .qh-dots{display:none}
+  .qh-stage{z-index:2}
 }
-@keyframes qhtilt{to{transform:rotateX(56deg) rotateZ(-38deg) scale(.82)}}
-@keyframes qhz2{to{transform:translateZ(45px)}}
-@keyframes qhz3{to{transform:translateZ(95px)}}
-@keyframes qhz4{to{transform:translateZ(150px)}}
-@media (prefers-reduced-motion:reduce){.qh-drop,.qh-obj,.l2,.l3,.l4,.l2 svg,.l3:before{animation:none}}
+@media (prefers-reduced-motion:reduce){.qh-drop,.l2 svg,.l3:before{animation:none}}
 /* end chip hero */
+
+
+
+
+/* services hover menu */
+.hn-dd{position:relative}
+.hn-pop{position:fixed;left:50%;top:76px;width:min(1180px,calc(100vw - 48px));translate:-50% 0;padding:26px 28px 22px;border-radius:20px;background:#080b12;max-height:calc(100vh - 96px);overflow:auto;border:1px solid var(--ln);box-shadow:0 40px 90px -20px rgba(0,0,0,.7);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .35s var(--e),visibility 0s .35s;text-transform:none;z-index:60}
+.hn-dd:before{content:"";position:absolute;left:-20px;right:-20px;top:100%;height:40px}
+.hn-dd:hover .hn-pop,.hn-dd:focus-within .hn-pop{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.hn-pop .mg li small{display:block}
+.hn-pop a:after{display:none}
+.hn-all{display:inline-flex;align-items:center;gap:8px;margin-top:14px;color:var(--ac);font-size:14px;text-transform:uppercase}
+.hn-all .ic{width:14px;height:14px}
+@media (max-width:1100px),(hover:none){.hn-pop{display:none}}
+/* end services hover menu */
 
 /* IVIA group switcher (same on all four sites) */
 .ivg{position:fixed;left:14px;bottom:14px;z-index:9990;font:500 13px/1.25 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff;text-transform:none;letter-spacing:0}
-.ivg summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 12px;border-radius:999px;background:rgba(12,14,20,.88);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(0,0,0,.28);user-select:none}
+.ivg summary{list-style:none;cursor:pointer;position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 14px;border-radius:999px;background:linear-gradient(135deg,#4f6bff,#7b5cff);border:1px solid rgba(255,255,255,.45);box-shadow:0 8px 28px rgba(79,107,255,.55),0 0 0 4px rgba(79,107,255,.18);font-weight:650;user-select:none}
+.ivg summary:before{content:"";position:absolute;inset:-5px;border-radius:inherit;border:2px solid rgba(123,140,255,.7);animation:ivgPulse 2.8s ease-out infinite;pointer-events:none}
+@keyframes ivgPulse{0%{opacity:.9;transform:scale(.96)}80%,100%{opacity:0;transform:scale(1.18)}}
+.ivg[open] summary:before{animation:none;opacity:0}
+@media (prefers-reduced-motion:reduce){.ivg summary:before{animation:none;opacity:0}}
 .ivg summary::-webkit-details-marker{display:none}
-.ivg summary .ivg-d{width:8px;height:8px;border-radius:50%;background:#4f6bff;box-shadow:10px 0 0 #4f6bff;margin-right:10px}
+.ivg summary .ivg-d{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:10px 0 0 #fff;margin-right:10px}
 .ivg summary svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .25s}
 .ivg[open] summary svg{transform:rotate(180deg)}
 .ivg summary:focus-visible,.ivg a:focus-visible{outline:2px solid #8fb0ff;outline-offset:2px}

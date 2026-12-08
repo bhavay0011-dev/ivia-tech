@@ -7,7 +7,7 @@ import content_more  # noqa: F401  registers extra services into S
 BY.update({s["slug"]: s for s in S})
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = 7  # bump on every CSS/JS change (cache-busting)
+V = 11  # bump on every CSS/JS change (cache-busting)
 TODAY = datetime.date.today().isoformat()
 MOTION = 'https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js'
 INDEXNOW = 'b7e4c19a2f6d48e0a3c5d1f9e8b27c64'
@@ -129,7 +129,7 @@ def header():
     sis = ''.join(f'<a href="{u}">{E(n)}<small>{E(t)}</small></a>' for n, u, t in SISTERS)
     return f'''<header class="hdr" id="hdr"><div class="hdr-in">
 <a class="brand" href="/" aria-label="{NAME} home"><img src="/assets/logo.png" width="58" height="36" alt="IVIA"><span>Technologies</span></a>
-<nav class="hdr-nav" aria-label="Primary"><a href="/services">Services</a><a href="/work">Work</a><a href="/about">About</a><a href="/blog/">Insights</a></nav>
+<nav class="hdr-nav" aria-label="Primary"><div class="hn-dd"><a href="/services" aria-haspopup="true">Services</a><div class="hn-pop"><div class="mgs">{groups}</div><a class="hn-all" href="/services">All services {ic("plus")}</a></div></div><a href="/work">Work</a><a href="/about">About</a><a href="/blog/">Insights</a></nav>
 <span class="clock" aria-hidden="true"><b>--:--</b> India <i></i> UTC+5:30</span>
 <a class="btn sm dk hdr-cta" href="/contact">Start a project {ic("plus")}</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="mb-l">Menu</span><span class="mb-i" aria-hidden="true"><i></i><i></i></span></button>
@@ -143,7 +143,7 @@ def header():
 <div class="blinds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 '''
 
-IVG = '<!--ivg--><details class="ivg"><summary><span class="ivg-d" aria-hidden="true"></span>IVIA group<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></summary><div class="ivg-m" role="navigation" aria-label="IVIA group websites"><a href="https://www.iviasolutions.in/">IVIA Solutions<small>The group</small></a><a href="https://marketing.iviasolutions.in/">IVIA Marketing<small>Ads, SEO and growth</small></a><a href="https://studio.iviasolutions.in/">IVIA Studio<small>Websites, apps and stores</small></a><a href="https://tech.iviasolutions.in/" aria-current="true">IVIA Technologies<small>AI, software, cloud and data (you are here)</small></a></div></details><!--/ivg-->'
+IVG = '<!--ivg--><details class="ivg"><summary><span class="ivg-d" aria-hidden="true"></span>IVIA group <small style="opacity:.8;font-weight:500">· 4 sites</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></summary><div class="ivg-m" role="navigation" aria-label="IVIA group websites"><a href="https://www.iviasolutions.in/">IVIA Solutions<small>The group</small></a><a href="https://marketing.iviasolutions.in/">IVIA Marketing<small>Ads, SEO and growth</small></a><a href="https://studio.iviasolutions.in/">IVIA Studio<small>Websites, apps and stores</small></a><a href="https://tech.iviasolutions.in/" aria-current="true">IVIA Technologies<small>AI, software, cloud and data (you are here)</small></a></div></details><!--/ivg-->'
 def footer():
     cols = ''
     for p, P in PRACTICES.items():
@@ -155,7 +155,7 @@ def footer():
 <div class="ft-grid">{cols}
 <div><p class="fh">Company</p><ul><li><a href="/about">About</a></li><li><a href="/work">Work</a></li><li><a href="/blog/">Insights</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li></ul>
 <p class="fh">IVIA group</p><ul class="sis">{sis}</ul></div>
-<div><p class="fh">Talk to us</p><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li>Existing clients: <a href="mailto:{SUPPORT}">{SUPPORT}</a></li><li><a href="tel:{PHONE_E164}">{PHONE}</a></li><li><a href="https://wa.me/{WA}">WhatsApp</a></li></ul></div>
+<div><p class="fh">Talk to us</p><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li>Existing clients: <a href="mailto:{SUPPORT}">{SUPPORT}</a></li><li><a href="https://wa.me/{WA}">WhatsApp</a></li></ul></div>
 </div>
 <div class="ft-bot"><span>© {datetime.date.today().year} {NAME}, part of the IVIA Solutions group. India, working worldwide.</span><span>AI · Software · Cloud · Data · Security · Commerce · SEO and GEO engineering</span></div>
 </div></footer>
@@ -228,7 +228,7 @@ def home():
 <p class="hero-sub" data-r>AI agents, web and mobile products, cloud, data, security and commerce systems. Planned, built and run by one senior team, the engineering company of the IVIA Solutions group.</p>
 </div>
 <div class="wrap hero-bar"><a class="cue" href="#what">[ Scroll to explore ]</a><a class="btn wh" href="/contact">Start a project {ic("plus")}</a>
-<nav class="hero-soc" aria-label="Quick contact"><a href="https://wa.me/{WA}">WA</a><a href="mailto:{EMAIL}">Email</a><a href="tel:{PHONE_E164}">Call</a></nav></div></div></section>
+<nav class="hero-soc" aria-label="Quick contact"><a href="mailto:{EMAIL}">Email</a><a href="https://wa.me/{WA}">WhatsApp</a></nav></div><div class="qh-panel qp2"><p class="kicker">Inside the system</p><h2 class="h2">Every layer built by one team</h2><p>Most software fails at the seams: between the model and the app, the app and the cloud, the cloud and the payment flow. We plan and build all of it together, so the parts fit.</p><a class="link" href="/services">See all services</a></div><div class="qh-panel qp3"><p class="kicker">Four practices</p><h2 class="h2">Taken apart, layer by layer</h2><p>AI, product engineering, cloud and data, commerce. Pick one layer or hand us the whole stack.</p></div><ol class="qh-dots" aria-hidden="true"><li class="on"></li><li></li><li></li></ol></div></section>
 {marquee()}
 <section class="sec dark" id="what"><div class="wrap two">
 <div><p class="kicker">In one paragraph</p><h2 class="h2" data-words>What is IVIA Technologies?</h2></div>
@@ -391,7 +391,6 @@ def contact_page():
 <div class="ways" data-r>
 <a href="mailto:{EMAIL}">{ic('mail')}<span><small>New projects</small><b>{EMAIL}</b></span></a>
 <a href="https://wa.me/{WA}?text=Hi%20IVIA%20Technologies%2C%20I%20want%20to%20discuss%20a%20project.">{ic('wa')}<span><small>WhatsApp</small><b>{PHONE}</b></span></a>
-<a href="tel:{PHONE_E164}">{ic('call')}<span><small>Call</small><b>{PHONE}</b></span></a>
 <a href="mailto:{SUPPORT}">{ic('wrench')}<span><small>Existing clients and privacy requests</small><b>{SUPPORT}</b></span></a>
 <p class="muted">We work remotely with teams in India and worldwide, over video calls, WhatsApp and email.</p></div>
 <form class="form" id="lead" data-r novalidate>
