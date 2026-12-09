@@ -352,3 +352,7 @@ BLOG[:0] = [
   ('h2', 'Where to start'),
   ('p', 'Pick one system people ask about every day, expose three to five read-only tools, and try it with a small group. Add write actions once you trust the results. Our API team builds and hardens MCP servers for exactly this.')]),
 ]
+
+# week-1 posts from the blog program, newest first
+import json as _json, os as _os
+BLOG[:0] = _json.load(open(_os.path.join(_os.path.dirname(__file__), 'posts-2026-12.json')))

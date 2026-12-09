@@ -55,6 +55,8 @@ Group: IVIA Solutions (https://www.iviasolutions.in) · IVIA Marketing (https://
 
 ## Articles
 
+- [DPDP Consent Managers: What Product Teams Should Build](https://tech.iviasolutions.in/blog/dpdp-consent-managers-product-teams): DPDP Consent Manager registration opened on 13 Nov 2026 and main duties start 13 May 2027. Here is what product teams should build now.
+- [AWS re:Invent 2026: Agent Identity and Guardrails](https://tech.iviasolutions.in/blog/aws-reinvent-2026-agent-governance): AWS re:Invent 2026 added IAM for agents and Greenlight, both in preview. What they do, what is unconfirmed for India, and what to ask first.
 - [AI agents in 2026: from pilot to production](https://tech.iviasolutions.in/blog/ai-agents-production-2026): What separates AI agents that run in production from stalled pilots: scoped tools, agent identity, evals, cost control and an owner.
 - [India's DPDP Rules: a software checklist for 2027](https://tech.iviasolutions.in/blog/dpdp-rules-software-checklist): The DPDP Rules phase in until May 2027. What your apps, websites and data systems need: consent, notices, erasure, security and breach handling.
 - [Agentic commerce: getting your store ready for AI shoppers](https://tech.iviasolutions.in/blog/agentic-commerce-ready-store): AI assistants are starting to shop for people. What ChatGPT checkout, Google AI Mode and India’s UPI pilots mean for your catalogue, data and checkout.
@@ -62,5 +64,3 @@ Group: IVIA Solutions (https://www.iviasolutions.in) · IVIA Marketing (https://
 - [How to choose your first AI agent use case](https://tech.iviasolutions.in/blog/choose-first-ai-agent-use-case): A practical way to pick an AI agent project that is useful, measurable and safe to start with, plus the questions to ask first.
 - [A cloud migration checklist for growing companies](https://tech.iviasolutions.in/blog/cloud-migration-checklist): What to check before, during and after moving applications to AWS, Azure or Google Cloud, so the move is calm and the bill is predictable.
 - [Headless commerce vs a platform theme: how to decide](https://tech.iviasolutions.in/blog/headless-commerce-vs-platform): When a Shopify or WooCommerce theme is enough, when headless commerce pays off, and the hidden costs to plan for.
-- [AWS re:Invent 2026: Agent Identity and Guardrails](https://tech.iviasolutions.in/blog/aws-reinvent-2026-agent-governance): AWS re:Invent 2026 added IAM for agents and Greenlight, both in preview. What they do, what is unconfirmed for India, and what to ask first.
-- [DPDP Consent Managers: What Product Teams Should Build](https://tech.iviasolutions.in/blog/dpdp-consent-managers-product-teams): DPDP Consent Manager registration opened on 13 Nov 2026 and main duties start 13 May 2027. Here is what product teams should build now.

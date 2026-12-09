@@ -7,7 +7,7 @@ import content_more  # noqa: F401  registers extra services into S
 BY.update({s["slug"]: s for s in S})
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = 16  # bump on every CSS/JS change (cache-busting)
+V = 17  # bump on every CSS/JS change (cache-busting)
 TODAY = datetime.date.today().isoformat()
 MOTION = 'https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js'
 INDEXNOW = 'b7e4c19a2f6d48e0a3c5d1f9e8b27c64'
@@ -423,7 +423,7 @@ def blog_index():
 def blog_post(b):
     path = '/blog/' + b['slug']
     title = (b['title'] + ' | IVIA Technologies') if len(b['title']) <= 39 else b['title']
-    title = title if len(title) <= 60 else b['title'][:60]
+    title = b.get('seo_title') or (title if len(title) <= 60 else b['title'][:60])
     items = [('Home', '/'), ('Insights', '/blog/'), (b['title'], path)]
     pub, mod = git_dates(fpath(path))
     body = ''
@@ -431,11 +431,13 @@ def blog_post(b):
         if kind == 'p': body += f'<p>{E(v)}</p>'
         elif kind == 'h2': body += f'<h2>{E(v)}</h2>'
         elif kind == 'ul': body += '<ul>' + ''.join(f'<li>{E(x)}</li>' for x in v) + '</ul>'
+        elif kind == 'html': body += v.replace('<!--ic-plus-->', ic('plus'))  # pre-rendered from the blog drafts (build/posts-*.json)
     others = ''.join(post_card(x) for x in [y for y in BLOG if y is not b][:3])
     graph = [org_node(), page_node(path, title, b['desc']), crumbs_node(items),
              {'@type': 'BlogPosting', '@id': SITE + path + '#post', 'headline': b['title'], 'description': b['desc'], 'url': SITE + path,
               'datePublished': pub, 'dateModified': mod, 'author': {'@id': ORG}, 'publisher': {'@id': ORG},
               'image': SITE + '/og-image.jpg', 'mainEntityOfPage': SITE + path, 'articleSection': b['tag'], 'inLanguage': 'en-IN'}]
+    if b.get('faq'): graph.append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in b['faq']]})
     meta = f'<p class="post-meta" data-r>{E(b["tag"])} · {b["mins"]} min read · <time datetime="{pub}">{datetime.date.fromisoformat(pub).strftime("%-d %B %Y")}</time></p>'
     html = head(path, title, b['desc'], graph, key='blog') + f'''<main id="main">
 {phero(items, 'Insights', b['title'], b['desc'], ctas=False, extra=meta)}
