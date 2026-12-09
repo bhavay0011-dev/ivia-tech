@@ -33,7 +33,8 @@
     "What should I log for consent?",
     "Our view: the user, the purpose, the notice version, the timestamp, the channel and the current status, with withdrawals stored as new events. Your lawyer should confirm anything beyond that."
    ]
-  ]
+  ],
+  "date_published": "2026-12-09"
  },
  {
   "slug": "aws-reinvent-2026-agent-governance",
@@ -69,6 +70,7 @@
     "What should I check before moving an agent pilot to production?",
     "Work through the checklist above, and read our post on AI agents from pilot to production."
    ]
-  ]
+  ],
+  "date_published": "2026-12-09"
  }
 ]

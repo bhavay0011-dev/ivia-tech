@@ -426,6 +426,7 @@ def blog_post(b):
     title = b.get('seo_title') or (title if len(title) <= 60 else b['title'][:60])
     items = [('Home', '/'), ('Insights', '/blog/'), (b['title'], path)]
     pub, mod = git_dates(fpath(path))
+    if b.get('date_published'): pub = mod = b['date_published']  # explicit date beats git (template copies break --follow)
     body = ''
     for kind, v in b['body']:
         if kind == 'p': body += f'<p>{E(v)}</p>'
