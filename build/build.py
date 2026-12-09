@@ -7,7 +7,7 @@ import content_more  # noqa: F401  registers extra services into S
 BY.update({s["slug"]: s for s in S})
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = 15  # bump on every CSS/JS change (cache-busting)
+V = 16  # bump on every CSS/JS change (cache-busting)
 TODAY = datetime.date.today().isoformat()
 MOTION = 'https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js'
 INDEXNOW = 'b7e4c19a2f6d48e0a3c5d1f9e8b27c64'

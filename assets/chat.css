@@ -91,3 +91,8 @@
 .menu-open #ivc-launch,.menu-open #ivc,.menu-open #ivc-tip{opacity:0!important;pointer-events:none!important;visibility:hidden}
 @media (max-width:700px){#ivc-launch{width:52px;height:52px;right:14px;bottom:14px}#ivc-tip{right:76px;bottom:16px;max-width:190px;font-size:12.5px;padding:11px 32px 11px 13px}}
 
+
+/* hidden until the visitor scrolls (see chat script) */
+html.ivc-top #ivc-launch,html.ivc-top #ivc-tip{opacity:0!important;pointer-events:none!important}
+/* group pill: also waits for the first scroll, at every width, so it never covers hero buttons */
+.ivg{transition:opacity .35s}html.ivg-top .ivg:not([open]){opacity:0;pointer-events:none}

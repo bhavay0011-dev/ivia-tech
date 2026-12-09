@@ -5,7 +5,7 @@
   /* Reduce Motion (also switched on by Android battery saver): skip big movement, keep fades and small loops */
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var touch = matchMedia('(hover: none)').matches;
-  var lite = touch || innerWidth < 900;
+  var lite = innerWidth < 900; // by width, so 'Request desktop site' on a phone gets the desktop version
   if (lite) H.classList.add('lite');
   var $ = function (s, r) { return (r || D).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); };
