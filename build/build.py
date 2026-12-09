@@ -7,7 +7,7 @@ import content_more  # noqa: F401  registers extra services into S
 BY.update({s["slug"]: s for s in S})
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = 14  # bump on every CSS/JS change (cache-busting)
+V = 15  # bump on every CSS/JS change (cache-busting)
 TODAY = datetime.date.today().isoformat()
 MOTION = 'https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js'
 INDEXNOW = 'b7e4c19a2f6d48e0a3c5d1f9e8b27c64'
@@ -130,7 +130,6 @@ def header():
     return f'''<header class="hdr" id="hdr"><div class="hdr-in">
 <a class="brand" href="/" aria-label="{NAME} home"><img src="/assets/logo.png" width="58" height="36" alt="IVIA"><span>Technologies</span></a>
 <nav class="hdr-nav" aria-label="Primary"><div class="hn-dd"><a href="/services" aria-haspopup="true">Services</a><div class="hn-pop"><div class="mgs">{groups}</div><a class="hn-all" href="/services">All services {ic("plus")}</a></div></div><a href="/work">Work</a><a href="/about">About</a><a href="/blog/">Insights</a></nav>
-<span class="clock" aria-hidden="true"><b>--:--</b> India <i></i> UTC+5:30</span>
 <a class="btn sm dk hdr-cta" href="/contact">Start a project {ic("plus")}</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="mb-l">Menu</span><span class="mb-i" aria-hidden="true"><i></i><i></i></span></button>
 </div></header>
