@@ -6,7 +6,7 @@
 - **Contacts:** connect@iviasolutions.in (enquiries), support@iviasolutions.in (existing clients), WhatsApp/phone +91 86 07 07 05 05
 - **Look:** visual reference "Quantum Human" (MotionSites): black home, dark heroes, light inner bodies. Animations are new, not reused from Studio or Marketing.
 - **Rules:** no invented clients, stats or reviews. Sample engagements are labelled "Sample engagement". SEO and GEO on every page. Chat assistant (persona `tech`) via the shared Worker.
-- **Tracking:** GA4 G-GDV2GVXPKS, Meta Pixel 1299160462262289, Clarity vr3gfchndq (shared with Studio).
+- **Tracking:** GA4 G-GDV2GVXPKS, Meta Pixel 1090310874025270, Clarity vr3gfchndq (shared with Studio).
 
 ## Placeholders / to confirm
 - Three "Sample engagement" work cards: replace with real case studies when available.
