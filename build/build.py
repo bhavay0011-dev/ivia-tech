@@ -14,6 +14,7 @@ INDEXNOW = 'b7e4c19a2f6d48e0a3c5d1f9e8b27c64'
 PP = {'ai': '/ai-services', 'engineering': '/technology-services', 'commerce': '/commerce-services'}
 ORG = SITE + '/#org'
 PAGES = []  # (path, title, desc) for sitemap + llms.txt
+LASTMOD = {}  # path -> real last-change date (blog posts set it explicitly; others fall back to git)
 
 I = {
  'spark': '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4M17 5h4"/>',
@@ -427,6 +428,7 @@ def blog_post(b):
     items = [('Home', '/'), ('Insights', '/blog/'), (b['title'], path)]
     pub, mod = git_dates(fpath(path))
     if b.get('date_published'): pub = mod = b['date_published']  # explicit date beats git (template copies break --follow)
+    LASTMOD[path] = b.get('date_modified') or b.get('date_published') or mod
     body = ''
     for kind, v in b['body']:
         if kind == 'p': body += f'<p>{E(v)}</p>'
@@ -485,7 +487,10 @@ def not_found():
 
 # ------------------------------------------------------------------ SEO/GEO files + chat KB
 def seo_files():
-    urls = ''.join(f'<url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod></url>' for p, _, _ in PAGES)
+    def lastmod(p):
+        d = LASTMOD.get(p) or git_dates(fpath(p))[1]  # git: last commit touching the page's output file; uncommitted/new file = today
+        return min(d, TODAY)  # never in the future
+    urls = ''.join(f'<url><loc>{SITE}{p}</loc><lastmod>{lastmod(p)}</lastmod></url>' for p, _, _ in PAGES)
     open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
     lines = [f'# {NAME}', '', f'> {SUMMARY}', '',
