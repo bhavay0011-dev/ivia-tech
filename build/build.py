@@ -428,6 +428,7 @@ def blog_post(b):
     items = [('Home', '/'), ('Insights', '/blog/'), (b['title'], path)]
     pub, mod = git_dates(fpath(path))
     if b.get('date_published'): pub = mod = b['date_published']  # explicit date beats git (template copies break --follow)
+    if b.get('date_modified'): mod = b['date_modified']  # schema dateModified matches the sitemap lastmod
     LASTMOD[path] = b.get('date_modified') or b.get('date_published') or mod
     body = ''
     for kind, v in b['body']:
@@ -466,7 +467,7 @@ def privacy_page():
         ('Your rights', f'Depending on where you live, including under India\'s Digital Personal Data Protection Act and the EU GDPR, you can ask to access, correct or delete your personal data, or withdraw consent. Email {SUPPORT} and we will respond.'),
         ('Changes', 'We will update this page when our practices change. The date below shows the last update.'),
     ]
-    body = ''.join(f'<h2>{E(h)}</h2><p>{E(t)}</p>' for h, t in secs) + f'<p class="muted">Last updated {datetime.date.today().strftime("%-d %B %Y")}.</p>'
+    body = ''.join(f'<h2>{E(h)}</h2><p>{E(t)}</p>' for h, t in secs) + f'<p class="muted">Last updated 9 December 2026.</p>'
     graph = [org_node(), page_node(path, title, desc), crumbs_node(items)]
     html = head(path, title, desc, graph, key='privacy') + f'''<main id="main">
 {phero(items, 'Legal', 'Privacy notice', 'What we collect on this website, why, and how to ask us to change or delete it.', ctas=False)}
@@ -489,6 +490,8 @@ def not_found():
 def seo_files():
     def lastmod(p):
         d = LASTMOD.get(p) or git_dates(fpath(p))[1]  # git: last commit touching the page's output file; uncommitted/new file = today
+        if not LASTMOD.get(p) and subprocess.run(['git', 'status', '--porcelain', '--', fpath(p)], cwd=ROOT, capture_output=True, text=True).stdout.strip():
+            d = TODAY  # this build changed the file and it is not committed yet
         return min(d, TODAY)  # never in the future
     urls = ''.join(f'<url><loc>{SITE}{p}</loc><lastmod>{lastmod(p)}</lastmod></url>' for p, _, _ in PAGES)
     open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
