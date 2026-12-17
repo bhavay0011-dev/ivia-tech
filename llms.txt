@@ -55,6 +55,8 @@ Group: IVIA Solutions (https://www.iviasolutions.in) · IVIA Marketing (https://
 
 ## Articles
 
+- [AI Model Shutdowns: Dec 2026 and Jan 2027 Checklist](https://tech.iviasolutions.in/blog/ai-model-shutdowns-checklist): OpenAI retired gpt-5 and o3 on 11 Dec 2026, Google rerouted old Gemini names, and more shutdowns come in January. A checklist to find and migrate.
+- [Gemini Live API for Voice Agents: Speed, Cost, Limits](https://tech.iviasolutions.in/blog/gemini-live-voice-agents-architecture): Gemini Live 1 is now generally available with audio pricing from $0.005 per minute. What Google claims on speed and languages, and what to test yourself.
 - [DPDP Consent Managers: What Product Teams Should Build](https://tech.iviasolutions.in/blog/dpdp-consent-managers-product-teams): DPDP Consent Manager registration opened on 13 Nov 2026 and main duties start 13 May 2027. Here is what product teams should build now.
 - [AWS re:Invent 2026: Agent Identity and Guardrails](https://tech.iviasolutions.in/blog/aws-reinvent-2026-agent-governance): AWS re:Invent 2026 added IAM for agents and Greenlight, both in preview. What they do, what is unconfirmed for India, and what to ask first.
 - [AI agents in 2026: from pilot to production](https://tech.iviasolutions.in/blog/ai-agents-production-2026): What separates AI agents that run in production from stalled pilots: scoped tools, agent identity, evals, cost control and an owner.
