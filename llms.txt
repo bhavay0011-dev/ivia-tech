@@ -55,6 +55,8 @@ Group: IVIA Solutions (https://www.iviasolutions.in) · IVIA Marketing (https://
 
 ## Articles
 
+- [ChatGPT Dots on Plus in India: Is Your Site Agent-Ready?](https://tech.iviasolutions.in/blog/chatgpt-dots-plus-india-agent-ready): OpenAI's dots agents are on ChatGPT Plus, reported live in India, but Wallet is US-only. What Indian stores and SaaS teams should do about agent traffic.
+- [Search Console API: Pull AI Overviews and AI Mode Clicks](https://tech.iviasolutions.in/blog/search-console-api-ai-clicks): Since 9 Dec 2026 the Search Console API can return AI Overviews and AI Mode clicks, impressions and CTR. What comes back, what does not, and how to plan.
 - [AI Model Shutdowns: Dec 2026 and Jan 2027 Checklist](https://tech.iviasolutions.in/blog/ai-model-shutdowns-checklist): OpenAI retired gpt-5 and o3 on 11 Dec 2026, Google rerouted old Gemini names, and more shutdowns come in January. A checklist to find and migrate.
 - [Gemini Live API for Voice Agents: Speed, Cost, Limits](https://tech.iviasolutions.in/blog/gemini-live-voice-agents-architecture): Gemini Live 1 is now generally available with audio pricing from $0.005 per minute. What Google claims on speed and languages, and what to test yourself.
 - [DPDP Consent Managers: What Product Teams Should Build](https://tech.iviasolutions.in/blog/dpdp-consent-managers-product-teams): DPDP Consent Manager registration opened on 13 Nov 2026 and main duties start 13 May 2027. Here is what product teams should build now.
