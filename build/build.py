@@ -1,17 +1,33 @@
 #!/usr/bin/env python3
 """Builds the IVIA Technologies static site from content.py. Run: python3 build/build.py"""
 import json, os, re, subprocess, datetime
+from collections import Counter
 from html import escape as E
 from content import *
-import content_more  # noqa: F401  registers extra services into S
-BY.update({s["slug"]: s for s in S})
+import content_more  # noqa: F401  adds the later posts to BLOG
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = 17  # bump on every CSS/JS change (cache-busting)
+V = 18  # bump on every CSS/JS change (cache-busting)
 TODAY = datetime.date.today().isoformat()
 MOTION = 'https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js'
 INDEXNOW = 'b7e4c19a2f6d48e0a3c5d1f9e8b27c64'
-PP = {'ai': '/ai-services', 'engineering': '/technology-services', 'commerce': '/commerce-services'}
+PP = {p: '/services#' + p for p in PRACTICES}  # link targets only: never a file name, canonical, sitemap or llms.txt entry
+# Pages merged on 2026-12-24: old address -> new one. Each old file becomes a small redirect page.
+REDIRECTS = {
+    'ai-services': '/ai-agents', 'ai-strategy': '/ai-agents', 'ai-architecture': '/ai-agents', 'ml-mlops': '/ai-agents',
+    'ai-evals': '/ai-agents#testing', 'ai-design': '/ux-design',
+    'technology-services': '/services', 'digital-strategy': '/services', 'cloud-devops': '/services', 'cybersecurity': '/services',
+    'iot-solutions': '/services', 'crm-martech': '/services', 'dedicated-teams': '/services', 'commerce-services': '/services#commerce',
+    'architecture': '/product-engineering', 'app-modernization': '/product-engineering', 'enterprise-apps': '/product-engineering',
+    'qa-testing': '/product-engineering', 'managed-support': '/product-engineering', 'sre-performance': '/product-engineering',
+    'saas-development': '/product-engineering#saas', 'api-development': '/product-engineering#apis',
+    'headless-commerce': '/commerce-experience#headless', 'marketplace-integration': '/commerce-operations#marketplaces',
+    'blog/cloud-migration-checklist': '/blog/',
+    'personalization': '/commerce-growth#loyalty', 'data-analytics': '/commerce-growth', 'bi-dashboards': '/commerce-growth',
+}
+# Hold: Google is reviewing the IVIA app, so no privacy page may change. Its address stays in the sitemap and llms.txt.
+# Remove '/privacy' from this set when the review is over: the next build then gives the page the new menu and footer.
+FROZEN = {'/privacy'}
 ORG = SITE + '/#org'
 PAGES = []  # (path, title, desc) for sitemap + llms.txt
 LASTMOD = {}  # path -> real last-change date (blog posts set it explicitly; others fall back to git)
@@ -42,6 +58,7 @@ I = {
  'plus': '<path d="M12 5v14M5 12h14"/>',
  'cpu': '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
  'eye': '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ 'tryon': '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="12" r="4.5"/><path d="M10.4 11v.01M13.6 11v.01M10.3 13.4c1 .9 2.4.9 3.4 0"/>',
  'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
 }
 def ic(n, cls='ic'): return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{I[n]}</svg>'
@@ -68,7 +85,7 @@ def org_node():
             'logo': SITE + '/assets/logo.png', 'image': SITE + '/og-image.jpg', 'description': SUMMARY,
             'email': EMAIL, 'telephone': PHONE_E164, 'areaServed': ['India', 'Worldwide'],
             'address': {'@type': 'PostalAddress', 'addressCountry': 'IN'},
-            'knowsAbout': [s['name'] for s in S] + ['Generative engine optimisation (GEO)', 'Search engine optimisation (SEO)'],
+            'knowsAbout': [n for s in S for n in (s['name'], *s['aka'])],
             'parentOrganization': {'@type': 'Organization', 'name': 'IVIA Solutions', 'url': 'https://www.iviasolutions.in/'},
             'contactPoint': [{'@type': 'ContactPoint', 'contactType': 'sales', 'email': EMAIL, 'telephone': PHONE_E164, 'availableLanguage': ['English', 'Hindi']},
                              {'@type': 'ContactPoint', 'contactType': 'customer support', 'email': SUPPORT}]}
@@ -124,13 +141,13 @@ def head(path, title, desc, graph, cls='inner', svc='', key='', robots='index,fo
 def header():
     groups = ''
     for p, P in PRACTICES.items():
-        tiles = ''.join(f'<li><a href="/{s["slug"]}">{ic(s["icon"])}<span><b>{E(s["name"])}</b><small>{E(s["short"])}</small></span></a></li>' for s in S if s['practice'] == p)
+        tiles = ''.join(f'<li><a href="/{s["slug"]}">{ic(s["icon"])}<span><b>{E(s["name"])}</b></span></a></li>' for s in S if s['practice'] == p)
         groups += f'<div class="mg mg-{p}"><a class="mg-h" href="{PP[p]}">{ic(P["icon"])}{E(P["name"])}<span>{sum(1 for s in S if s["practice"] == p)}</span></a><ul>{tiles}</ul></div>'
     main = ''.join(f'<li><a href="{h}">{n}</a></li>' for n, h in [('Home', '/'), ('Services', '/services'), ('Work', '/work'), ('About', '/about'), ('Insights', '/blog/'), ('Contact', '/contact')])
     sis = ''.join(f'<a href="{u}">{E(n)}<small>{E(t)}</small></a>' for n, u, t in SISTERS)
     return f'''<header class="hdr" id="hdr"><div class="hdr-in">
 <a class="brand" href="/" aria-label="{NAME} home"><img src="/assets/logo.png" width="58" height="36" alt="IVIA"><span>Technologies</span></a>
-<nav class="hdr-nav" aria-label="Primary"><div class="hn-dd"><a href="/services" aria-haspopup="true">Services</a><div class="hn-pop"><div class="mgs">{groups}</div><a class="hn-all" href="/services">All services {ic("plus")}</a></div></div><a href="/work">Work</a><a href="/about">About</a><a href="/blog/">Insights</a></nav>
+<nav class="hdr-nav" aria-label="Primary"><div class="hn-dd"><a href="/services" aria-haspopup="true">Services</a><div class="hn-pop"><div class="mgs eq">{groups}</div><a class="hn-all" href="/services">All services {ic("plus")}</a></div></div><a href="/work">Work</a><a href="/about">About</a><a href="/blog/">Insights</a></nav>
 <a class="btn sm dk hdr-cta" href="/contact">Start a project {ic("plus")}</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="mb-l">Menu</span><span class="mb-i" aria-hidden="true"><i></i><i></i></span></button>
 </div></header>
@@ -138,26 +155,22 @@ def header():
 <nav class="menu-main" aria-label="Main"><p class="mk">Pages</p><ul>{main}</ul>
 <div class="menu-sis"><p class="mk">IVIA group</p>{sis}</div>
 <div class="menu-ct"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="https://wa.me/{WA}">WhatsApp {PHONE}</a></div></nav>
-<nav class="menu-svc" aria-label="Services"><p class="mk">Services</p><div class="mgs">{groups}</div></nav>
+<nav class="menu-svc" aria-label="Services"><p class="mk">Services</p><div class="mgs eq">{groups}</div></nav>
 </div></div>
 <div class="blinds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 '''
 
-IVG = '<!--ivg--><details class="ivg"><summary><span class="ivg-d" aria-hidden="true"></span>IVIA group <small style="opacity:.8;font-weight:500">· 3 sites</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></summary><div class="ivg-m" role="navigation" aria-label="IVIA group websites"><a class="ivg-h" href="https://www.iviasolutions.in/"><small>Parent company</small>IVIA Solutions<small>One group, three companies</small></a><p class="ivg-l">Our companies</p><a href="https://marketing.iviasolutions.in/">IVIA Marketing<small>Ads, SEO and growth</small></a><a href="https://studio.iviasolutions.in/">IVIA Studio<small>Websites, apps and stores</small></a><a href="https://tech.iviasolutions.in/" aria-current="true">IVIA Technologies<small>AI, software, cloud and data (you are here)</small></a></div></details><!--/ivg-->'
+IVG = '<!--ivg--><details class="ivg"><summary><span class="ivg-d" aria-hidden="true"></span>IVIA group <small style="opacity:.8;font-weight:500">· 3 sites</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></summary><div class="ivg-m" role="navigation" aria-label="IVIA group websites"><a class="ivg-h" href="https://www.iviasolutions.in/"><small>Parent company</small>IVIA Solutions<small>One group, three companies</small></a><p class="ivg-l">Our companies</p><a href="https://marketing.iviasolutions.in/">IVIA Marketing<small>Ads, SEO and growth</small></a><a href="https://studio.iviasolutions.in/">IVIA Studio<small>Websites, stores and AI assistants</small></a><a href="https://tech.iviasolutions.in/" aria-current="true">IVIA Technologies<small>AI agents, commerce, apps, AR and VR (you are here)</small></a></div></details><!--/ivg-->'
 def footer():
-    cols = ''
-    for p, P in PRACTICES.items():
-        cols += f'<div><p class="fh"><a href="{PP[p]}">{E(P["name"])}</a></p><ul>' + ''.join(f'<li><a href="/{s["slug"]}">{E(s["name"])}</a></li>' for s in S if s['practice'] == p) + '</ul></div>'
-    sis = ''.join(f'<li><a href="{u}">{E(n)}</a> <small>{E(t)}</small></li>' for n, u, t in SISTERS)
+    svc_links = ''.join(f'<li><a href="{PP[p]}">{E(P["name"])}</a></li>' for p, P in PRACTICES.items())
     return f'''<footer class="ft">
 <div class="wrap">
-<div class="ft-top"><a class="brand" href="/" aria-label="{NAME} home"><img src="/assets/logo.png" width="58" height="36" alt="IVIA" loading="lazy"><span>Technologies</span></a><p>{E(SUMMARY)}</p></div>
-<div class="ft-grid">{cols}
-<div><p class="fh">Company</p><ul><li><a href="/about">About</a></li><li><a href="/work">Work</a></li><li><a href="/blog/">Insights</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li></ul>
-<p class="fh">IVIA group</p><ul class="sis">{sis}</ul></div>
+<div class="ft-cols"><a class="brand" href="/" aria-label="{NAME} home"><img src="/assets/logo.png" width="58" height="36" alt="IVIA" loading="lazy"><span>Technologies</span></a>
+<div><p class="fh">What we build</p><ul>{svc_links}</ul></div>
+<div><p class="fh">Company</p><ul><li><a href="/about">About</a></li><li><a href="/work">Work</a></li><li><a href="/blog/">Insights</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li></ul></div>
 <div><p class="fh">Talk to us</p><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li>Existing clients: <a href="mailto:{SUPPORT}">{SUPPORT}</a></li><li><a href="https://wa.me/{WA}">WhatsApp</a></li></ul></div>
 </div>
-<div class="ft-bot"><span>© {datetime.date.today().year} {NAME}, part of the IVIA Solutions group. India, working worldwide.</span><span>AI · Software · Cloud · Data · Security · Commerce · SEO and GEO engineering</span></div>
+<div class="ft-bot"><span>© {datetime.date.today().year} {NAME}, part of the IVIA Solutions group. India, working worldwide.</span></div>
 </div></footer>
 {IVG}
 </body></html>
@@ -170,35 +183,45 @@ def crumbs(items):
     return '<nav class="crumbs" aria-label="Breadcrumb">' + '<i>/</i>'.join(out) + '</nav>'
 
 def phero(items, eyebrow, h1, answer, ctas=True, extra=''):
-    c = f'<div class="cta-row" data-r><a class="btn pri" href="/contact">Start a project {ic("plus")}</a><a class="btn ghost" href="/services">All services</a></div>' if ctas else ''
+    c = f'<div class="cta-row" data-r><a class="btn pri" href="/contact">Start a project {ic("plus")}</a></div>' if ctas else ''
     return f'''<section class="phero"><canvas class="field" aria-hidden="true"></canvas><div class="wrap">
 {crumbs(items)}<p class="eyebrow" data-r><span class="dot"></span>{E(eyebrow)}</p>
 <h1 class="h1" data-words>{E(h1)}</h1>
 <p class="answer" data-r>{E(answer)}</p>{extra}{c}</div></section>'''
 
-def faq_html(faq, title='Common questions'):
-    items = ''.join(f'<details class="qa" data-r><summary><span>{E(q)}</span>{ic("plus")}</summary><div><p>{E(a)}</p></div></details>' for q, a in faq)
-    return f'<section class="sec light alt"><div class="wrap two"><div><p class="kicker">FAQ</p><h2 class="h2" data-words>{E(title)}</h2><p class="muted">Still unsure? <a href="/contact">Ask the team</a> or open the chat.</p></div><div class="qas">{items}</div></div></section>'
+def qas(faq):
+    return '<div class="qas">' + ''.join(f'<details class="qa" data-r><summary><span>{E(q)}</span>{ic("plus")}</summary><div><p>{E(a)}</p></div></details>' for q, a in faq) + '</div>'
 
-def cta_band(h='Tell us what you want to build', p='A short call about your goal, users and systems. You leave with notes and a suggested first step, whether or not we work together.'):
-    return f'<section class="band"><div class="wrap band-in"><h2 class="h2" data-words>{E(h)}</h2><p>{E(p)}</p><div class="cta-row"><a class="btn pri" href="/contact">Start a project {ic("plus")}</a><a class="btn ghost" href="https://wa.me/{WA}">WhatsApp us</a></div></div></section>'
+def cta_band():
+    return f'<section class="band"><div class="wrap band-in"><h2 class="h2" data-words>Tell us what you want to build</h2><p>A short, free call. You leave with notes and a suggested first step.</p><div class="cta-row"><a class="btn pri" href="/contact">Start a project {ic("plus")}</a><a class="btn ghost" href="https://wa.me/{WA}">WhatsApp us</a></div></div></section>'
 
-def svc_card(s, beam=True):
-    return f'<a class="card{" beam" if beam else ""}" href="/{s["slug"]}" data-r>{ic(s["icon"])}<h3>{E(s["name"])}</h3><p>{E(s["desc"])}</p><span class="more">Learn more {ic("arrow")}</span></a>'
+def svc_card(s, text='desc'):
+    return f'<a class="card beam" href="/{s["slug"]}" data-r>{ic(s["icon"])}<h3>{E(s["name"])}</h3><p>{E(s[text])}</p><span class="more">{ic("arrow")}</span></a>'
 
 def write(path, html, title, desc, sitemap=True):
-    fp = os.path.join(ROOT, fpath(path))
-    os.makedirs(os.path.dirname(fp), exist_ok=True)
-    open(fp, 'w').write(html)
+    if path not in FROZEN:
+        fp = os.path.join(ROOT, fpath(path))
+        os.makedirs(os.path.dirname(fp), exist_ok=True)
+        open(fp, 'w').write(html)
     if sitemap: PAGES.append((path, title, desc))
 
+def redirects():
+    for old, new in REDIRECTS.items():
+        page, _, frag = new.partition('#')
+        # search part before the #, or campaign tags are lost
+        js = f'"{page}"+location.search+' + (f'"#{frag}"' if frag else 'location.hash')
+        name = {'/services': 'our services', '/blog/': 'our guides'}.get(page) or BY[page.strip('/')]['name']
+        open(os.path.join(ROOT, old + '.html'), 'w').write(f'''<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moved | {NAME}</title>
+<link rel="canonical" href="{SITE}{page}"><meta http-equiv="refresh" content="0; url={new}">
+<script>location.replace({js})</script></head>
+<body><p>This page moved to <a href="{new}">{E(name)}</a>.</p></body></html>
+''')
+
 def marquee():
-    names = sorted({t for s in S for t in s['stack']}, key=str.lower)
-    half = len(names) // 2
-    def row(items, d):
-        inner = ''.join(f'<span>{E(n)}</span>' for n in items)
-        return f'<div class="mq-row" data-dir="{d}"><div class="mq-track">{inner}<span aria-hidden="true" class="mq-dup">{"".join(f"<span>{E(n)}</span>" for n in items)}</span></div></div>'
-    return f'<section class="mq" aria-label="Platforms and tools we work with">{row(names[:half], 1)}{row(names[half:], -1)}</section>'
+    names = sorted((t for t, n in Counter(t for s in S for t in s['stack']).items() if n > 1), key=str.lower)
+    inner = ''.join(f'<span>{E(n)}</span>' for n in names)
+    dup = f'<span aria-hidden="true" class="mq-dup">{inner}</span>'  # four copies: each half of the loop must be wider than the screen
+    return f'<section class="mq" aria-label="Tools we use most"><div class="mq-row" data-dir="1"><div class="mq-track">{inner}{dup * 3}</div></div></section>'
 
 def rail(steps, dark=True):
     lis = ''.join(f'<li class="st" data-r><span class="st-n">{n}</span><div><h3>{E(t)}</h3><p>{E(d)}</p></div></li>' for n, t, d in steps)
@@ -207,51 +230,42 @@ def rail(steps, dark=True):
 # ------------------------------------------------------------------ pages
 def home():
     path = '/'
-    title = 'IVIA Technologies | AI, Software, Cloud & Data Engineering'
-    desc = 'IVIA Technologies designs, builds and runs software: AI agents, web and mobile apps, cloud, data, security and commerce systems.'
+    title = 'IVIA Technologies | AI Agents, Commerce, Apps & Try-On'
+    desc = 'We build AI agents, online commerce, websites, web and mobile apps, and virtual try-on, AR and VR. The engineering company of IVIA Solutions.'
     tabs, panels = '', ''
     for i, (p, P) in enumerate(PRACTICES.items()):
         sel = 'true' if i == 0 else 'false'
         tabs += f'<button role="tab" id="tab-{p}" aria-controls="pan-{p}" aria-selected="{sel}" tabindex="{0 if i == 0 else -1}">{ic(P["icon"])}<span>{E(P["name"])}</span></button>'
-        cards = ''.join(svc_card(s) for s in S if s['practice'] == p)
-        panels += f'<div class="sw-panel" role="tabpanel" id="pan-{p}" aria-labelledby="tab-{p}"{"" if i == 0 else " hidden"}><div class="sw-head"><p class="sw-ans">{E(P["answer"])}</p><a class="link" href="{PP[p]}">{E(P["name"])} overview {ic("arrow")}</a></div><div class="cards">{cards}</div></div>'
+        cards = ''.join(svc_card(s, 'short') for s in S if s['practice'] == p)
+        panels += f'<div class="sw-panel" role="tabpanel" id="pan-{p}" aria-labelledby="tab-{p}"{"" if i == 0 else " hidden"}><div class="sw-head"><p class="sw-ans">{E(P["answer"])}</p></div><div class="cards">{cards}</div></div>'
     work = ''.join(work_card(w) for w in WORK[:3])
     posts = ''.join(post_card(b) for b in BLOG[:3])
-    inds = ''.join(f'<li data-r>{E(n)}</li>' for n in INDUSTRIES)
-    prin = ''.join(f'<li data-r><h3>{E(t)}</h3><p>{E(d)}</p></li>' for t, d in PRINCIPLES)
     graph = [org_node(), {'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': NAME, 'publisher': {'@id': ORG}, 'inLanguage': 'en-IN'},
              page_node(path, title, desc), faq_node(HOME_FAQ)]
     html = head(path, title, desc, graph, cls='home', key='home') + f'''<main id="main">
-<section class="hero qh"><div class="qh-pin"><div class="qh-stage" aria-hidden="true"><div class="qh-cam"><div class="qh-drop"><div class="qh-obj"><div class="qh-l l1"></div><div class="qh-l l2"><svg viewBox="0 0 200 200"><path d="M150.0 100.0L186.0 100.0"/><circle cx="186.0" cy="100.0" r="2.2"/><path d="M148.7 111.1L170.2 116.0"/><circle cx="170.2" cy="116.0" r="2.2"/><path d="M145.0 121.7L177.5 137.3"/><circle cx="177.5" cy="137.3" r="2.2"/><path d="M139.1 131.2L156.3 144.9"/><circle cx="156.3" cy="144.9" r="2.2"/><path d="M131.2 139.1L153.6 167.2"/><circle cx="153.6" cy="167.2" r="2.2"/><path d="M121.7 145.0L131.2 164.9"/><circle cx="131.2" cy="164.9" r="2.2"/><path d="M111.1 148.7L119.1 183.8"/><circle cx="119.1" cy="183.8" r="2.2"/><path d="M100.0 150.0L100.0 172.0"/><circle cx="100.0" cy="172.0" r="2.2"/><path d="M88.9 148.7L80.9 183.8"/><circle cx="80.9" cy="183.8" r="2.2"/><path d="M78.3 145.0L68.8 164.9"/><circle cx="68.8" cy="164.9" r="2.2"/><path d="M68.8 139.1L46.4 167.2"/><circle cx="46.4" cy="167.2" r="2.2"/><path d="M60.9 131.2L43.7 144.9"/><circle cx="43.7" cy="144.9" r="2.2"/><path d="M55.0 121.7L22.5 137.3"/><circle cx="22.5" cy="137.3" r="2.2"/><path d="M51.3 111.1L29.8 116.0"/><circle cx="29.8" cy="116.0" r="2.2"/><path d="M50.0 100.0L14.0 100.0"/><circle cx="14.0" cy="100.0" r="2.2"/><path d="M51.3 88.9L29.8 84.0"/><circle cx="29.8" cy="84.0" r="2.2"/><path d="M55.0 78.3L22.5 62.7"/><circle cx="22.5" cy="62.7" r="2.2"/><path d="M60.9 68.8L43.7 55.1"/><circle cx="43.7" cy="55.1" r="2.2"/><path d="M68.8 60.9L46.4 32.8"/><circle cx="46.4" cy="32.8" r="2.2"/><path d="M78.3 55.0L68.8 35.1"/><circle cx="68.8" cy="35.1" r="2.2"/><path d="M88.9 51.3L80.9 16.2"/><circle cx="80.9" cy="16.2" r="2.2"/><path d="M100.0 50.0L100.0 28.0"/><circle cx="100.0" cy="28.0" r="2.2"/><path d="M111.1 51.3L119.1 16.2"/><circle cx="119.1" cy="16.2" r="2.2"/><path d="M121.7 55.0L131.2 35.1"/><circle cx="131.2" cy="35.1" r="2.2"/><path d="M131.2 60.9L153.6 32.8"/><circle cx="153.6" cy="32.8" r="2.2"/><path d="M139.1 68.8L156.3 55.1"/><circle cx="156.3" cy="55.1" r="2.2"/><path d="M145.0 78.3L177.5 62.7"/><circle cx="177.5" cy="62.7" r="2.2"/><path d="M148.7 88.9L170.2 84.0"/><circle cx="170.2" cy="84.0" r="2.2"/><circle cx="100" cy="100" r="50" fill="none" stroke-width="3"/><circle cx="100" cy="100" r="34" fill="none" stroke-width="1" opacity=".6"/></svg></div><div class="qh-l l3"></div><div class="qh-l l4"></div></div></div></div><ul class="qh-call"><li><b>01</b>AI agents &amp; machine learning</li><li><b>02</b>Web, mobile &amp; SaaS products</li><li><b>03</b>Cloud, data &amp; security</li><li><b>04</b>Commerce &amp; payments</li></ul></div>
+<section class="hero qh"><div class="qh-pin"><div class="qh-stage" aria-hidden="true"><div class="qh-cam"><div class="qh-drop"><div class="qh-obj"><div class="qh-l l1"></div><div class="qh-l l2"><svg viewBox="0 0 200 200"><path d="M150.0 100.0L186.0 100.0"/><circle cx="186.0" cy="100.0" r="2.2"/><path d="M148.7 111.1L170.2 116.0"/><circle cx="170.2" cy="116.0" r="2.2"/><path d="M145.0 121.7L177.5 137.3"/><circle cx="177.5" cy="137.3" r="2.2"/><path d="M139.1 131.2L156.3 144.9"/><circle cx="156.3" cy="144.9" r="2.2"/><path d="M131.2 139.1L153.6 167.2"/><circle cx="153.6" cy="167.2" r="2.2"/><path d="M121.7 145.0L131.2 164.9"/><circle cx="131.2" cy="164.9" r="2.2"/><path d="M111.1 148.7L119.1 183.8"/><circle cx="119.1" cy="183.8" r="2.2"/><path d="M100.0 150.0L100.0 172.0"/><circle cx="100.0" cy="172.0" r="2.2"/><path d="M88.9 148.7L80.9 183.8"/><circle cx="80.9" cy="183.8" r="2.2"/><path d="M78.3 145.0L68.8 164.9"/><circle cx="68.8" cy="164.9" r="2.2"/><path d="M68.8 139.1L46.4 167.2"/><circle cx="46.4" cy="167.2" r="2.2"/><path d="M60.9 131.2L43.7 144.9"/><circle cx="43.7" cy="144.9" r="2.2"/><path d="M55.0 121.7L22.5 137.3"/><circle cx="22.5" cy="137.3" r="2.2"/><path d="M51.3 111.1L29.8 116.0"/><circle cx="29.8" cy="116.0" r="2.2"/><path d="M50.0 100.0L14.0 100.0"/><circle cx="14.0" cy="100.0" r="2.2"/><path d="M51.3 88.9L29.8 84.0"/><circle cx="29.8" cy="84.0" r="2.2"/><path d="M55.0 78.3L22.5 62.7"/><circle cx="22.5" cy="62.7" r="2.2"/><path d="M60.9 68.8L43.7 55.1"/><circle cx="43.7" cy="55.1" r="2.2"/><path d="M68.8 60.9L46.4 32.8"/><circle cx="46.4" cy="32.8" r="2.2"/><path d="M78.3 55.0L68.8 35.1"/><circle cx="68.8" cy="35.1" r="2.2"/><path d="M88.9 51.3L80.9 16.2"/><circle cx="80.9" cy="16.2" r="2.2"/><path d="M100.0 50.0L100.0 28.0"/><circle cx="100.0" cy="28.0" r="2.2"/><path d="M111.1 51.3L119.1 16.2"/><circle cx="119.1" cy="16.2" r="2.2"/><path d="M121.7 55.0L131.2 35.1"/><circle cx="131.2" cy="35.1" r="2.2"/><path d="M131.2 60.9L153.6 32.8"/><circle cx="153.6" cy="32.8" r="2.2"/><path d="M139.1 68.8L156.3 55.1"/><circle cx="156.3" cy="55.1" r="2.2"/><path d="M145.0 78.3L177.5 62.7"/><circle cx="177.5" cy="62.7" r="2.2"/><path d="M148.7 88.9L170.2 84.0"/><circle cx="170.2" cy="84.0" r="2.2"/><circle cx="100" cy="100" r="50" fill="none" stroke-width="3"/><circle cx="100" cy="100" r="34" fill="none" stroke-width="1" opacity=".6"/></svg></div><div class="qh-l l3"></div><div class="qh-l l4"></div></div></div></div><ul class="qh-call"><li><b>01</b>AI agents</li><li><b>02</b>Stores, payments &amp; stock</li><li><b>03</b>Websites &amp; apps</li><li><b>04</b>Try-on, AR &amp; VR</li></ul></div>
 <div class="wrap hero-in">
-<h1 class="h-xl" data-words>Software that runs your business</h1>
-<p class="hero-sub" data-r>AI agents, web and mobile products, cloud, data, security and commerce systems. Planned, built and run by one senior team, the engineering company of the IVIA Solutions group.</p>
+<h1 class="h-xl" data-words>AI agents, stores, apps &amp; try-ons</h1>
+<p class="hero-sub" data-r>We build AI agents that do everyday work, online stores with payments and stock, websites and mobile apps, and virtual try-on, AR and VR for your shoppers.</p>
 </div>
 <div class="wrap hero-bar"><a class="cue" href="#what">[ Scroll to explore ]</a><a class="btn wh" href="/contact">Start a project {ic("plus")}</a>
-<nav class="hero-soc" aria-label="Quick contact"><a href="mailto:{EMAIL}">Email</a><a href="https://wa.me/{WA}">WhatsApp</a></nav></div><div class="qh-panel qp2"><p class="kicker">Inside the system</p><h2 class="h2">Every layer built by one team</h2><p>Most software fails at the seams: between the model and the app, the app and the cloud, the cloud and the payment flow. We plan and build all of it together, so the parts fit.</p><a class="link" href="/services">See all services</a></div><div class="qh-panel qp3"><p class="kicker">Four practices</p><h2 class="h2">Taken apart, layer by layer</h2><p>AI, product engineering, cloud and data, commerce. Pick one layer or hand us the whole stack.</p></div><ol class="qh-dots" aria-hidden="true"><li class="on"></li><li></li><li></li></ol></div></section>
+<nav class="hero-soc" aria-label="Quick contact"><a href="mailto:{EMAIL}">Email</a><a href="https://wa.me/{WA}">WhatsApp</a></nav></div><div class="qh-panel qp2"><p class="kicker">Inside the system</p><h2 class="h2">Every layer built by one team</h2><p>The shop, the payment, the stock and the agent that answers customers all depend on each other. We plan and build them together, so the parts fit.</p><a class="link" href="/services">See all services</a></div><div class="qh-panel qp3"><p class="kicker">What we build</p><h2 class="h2">Taken apart, layer by layer</h2><p>AI agents, commerce, websites and apps, try-on. Pick one layer, or hand us all four.</p></div><ol class="qh-dots" aria-hidden="true"><li class="on"></li><li></li><li></li></ol></div></section>
 {marquee()}
 <section class="sec dark" id="what"><div class="wrap two">
 <div><p class="kicker">In one paragraph</p><h2 class="h2" data-words>What is IVIA Technologies?</h2></div>
-<div><p class="big">{E(SUMMARY)}</p><ul class="prin">{prin}</ul></div></div></section>
+<div><p class="big">{E(SUMMARY)}</p><p class="muted"><a href="/about#process">See how a project runs</a></p></div></div></section>
 <section class="sec dark sw" id="practices"><div class="wrap">
-<div class="sec-head"><p class="kicker">What we do</p><h2 class="h2" data-words>Three practices, one team</h2><p class="muted">Pick a practice to see its services. Every page explains the work in plain words, with answers to common questions.</p></div>
-<div class="sw-tabs" role="tablist" aria-label="Practices">{tabs}<span class="sw-ind" aria-hidden="true"></span></div>
+<div class="sec-head"><p class="kicker">What we do</p><h2 class="h2" data-words>One team for all of it</h2></div>
+<div class="sw-tabs" role="tablist" aria-label="What we do">{tabs}<span class="sw-ind" aria-hidden="true"></span></div>
 <div class="sw-panels">{panels}</div></div></section>
-<section class="sec dark proc"><div class="wrap two">
-<div class="sticky"><p class="kicker">How we work</p><h2 class="h2" data-words>From first call to running in production</h2><p class="muted">Every project follows the same five steps, whether it is a two-week audit or a year-long platform build.</p></div>
-{rail(PROCESS_HOME)}</div></section>
 <section class="sec dark"><div class="wrap">
 <div class="sec-head row"><div><p class="kicker">Work</p><h2 class="h2" data-words>Things we have built</h2></div><a class="link" href="/work">All work {ic("arrow")}</a></div>
 <div class="cards three">{work}</div></div></section>
-<section class="sec dark spot" id="industries"><div class="spot-dots" aria-hidden="true"></div><div class="wrap">
-<div class="sec-head"><p class="kicker">Industries</p><h2 class="h2" data-words>Built for the way your industry works</h2><p class="muted">Regulated data, seasonal peaks, field teams, marketplaces: we have engineered for them across sectors.</p></div>
-<ul class="inds">{inds}</ul></div></section>
 <section class="sec dark"><div class="wrap">
 <div class="sec-head row"><div><p class="kicker">Insights</p><h2 class="h2" data-words>Practical guides from our engineers</h2></div><a class="link" href="/blog/">All insights {ic("arrow")}</a></div>
 <div class="cards three">{posts}</div></div></section>
 <section class="sec dark"><div class="wrap two"><div><p class="kicker">FAQ</p><h2 class="h2" data-words>Questions people ask us</h2></div>
-<div class="qas">{"".join(f'<details class="qa" data-r><summary><span>{E(q)}</span>{ic("plus")}</summary><div><p>{E(a)}</p></div></details>' for q, a in HOME_FAQ)}</div></div></section>
-{group_strip()}
+{qas(HOME_FAQ)}</div></section>
 {cta_band()}
 </main>
 ''' + footer()
@@ -259,84 +273,66 @@ def home():
 
 def group_strip():
     cards = ''.join(f'<a class="sis-card" href="{u}" data-r><small>{E(t)}</small><b>{E(n)}</b>{ic("arrow")}</a>' for n, u, t in SISTERS)
-    return f'<section class="sec dark group"><div class="wrap"><div class="sec-head"><p class="kicker">The IVIA group</p><h2 class="h2" data-words>One group, three specialist companies</h2><p class="muted">IVIA Marketing runs ads and growth, IVIA Studio builds websites and stores, and IVIA Technologies engineers software, AI, cloud and data. Use one, or all three.</p></div><div class="sis-row">{cards}</div></div></section>'
+    return f'<section class="sec dark group"><div class="wrap"><div class="sec-head"><p class="kicker">The IVIA group</p><h2 class="h2" data-words>One group, three specialist companies</h2><p class="muted">IVIA Marketing runs ads and growth, IVIA Studio builds marketing websites and stores, and IVIA Technologies builds AI agents, commerce systems, apps and try-on. Use one, or all three.</p></div><div class="sis-row">{cards}</div></div></section>'
 
 def work_card(w):
-    badge = '<span class="badge live">IVIA product</span>' if w['live'] else '<span class="badge">Sample engagement</span>'
-    link = f'<a class="link" href="{w["url"]}">See it live {ic("arrow")}</a>' if w.get('url') else ''
+    badge = f'<span class="badge{"" if w["badge"] == "Sample engagement" else " live"}">{w["badge"]}</span>'
+    link = f'<a class="link" href="{w["url"]}">{"Open the prototype" if w["badge"] == "Prototype" else "See it live"} {ic("arrow")}</a>' if w.get('url') else ''
     tags = ''.join(f'<li>{E(t)}</li>' for t in w['tags'])
     return f'<article class="card work" data-r>{badge}<p class="wk">{E(w["kind"])}</p><h3>{E(w["name"])}</h3><p>{E(w["text"])}</p><ul class="tags">{tags}</ul>{link}</article>'
 
 def post_card(b):
     return f'<a class="card post" href="/blog/{b["slug"]}" data-r><p class="wk">{E(b["tag"])} · {b["mins"]} min read</p><h3>{E(b["title"])}</h3><p>{E(b["desc"])}</p><span class="more">Read {ic("arrow")}</span></a>'
 
+def offers_html(offers):
+    return '<ol class="offers">' + ''.join(f'<li class="offer" data-r><span class="on">{i + 1:02d}</span><h3>{E(t)}</h3><p>{E(d)}</p></li>' for i, (t, d) in enumerate(offers)) + '</ol>'
+
 def service_page(s):
     P = PRACTICES[s['practice']]
     path = '/' + s['slug']
-    items = [('Home', '/'), ('Services', '/services'), (P['name'], PP[s['practice']]), (s['name'], path)]
-    offers = ''.join(f'<li class="offer" data-r><span class="on">{i + 1:02d}</span><h3>{E(t)}</h3><p>{E(d)}</p></li>' for i, (t, d) in enumerate(s['offers']))
-    stack = ''.join(f'<li>{E(t)}</li>' for t in s['stack'])
-    steps = [(f'{i + 1:02d}', t, d) for i, (t, d) in enumerate(s['process'] or DEFAULT_PROCESS)]
-    rel = ''.join(svc_card(BY[r]) for r in s['related'])
-    graph = [org_node(), page_node(path, s['title'], s['desc']), crumbs_node(items), faq_node(s['faq']),
-             {'@type': 'Service', '@id': SITE + path + '#service', 'name': s['name'], 'serviceType': s['name'], 'description': s['answer'],
-              'provider': {'@id': ORG}, 'areaServed': ['India', 'Worldwide'], 'url': SITE + path,
-              'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': s['name'], 'itemListElement': [{'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': t, 'description': d}} for t, d in s['offers']]}}]
+    items = [('Home', '/'), ('Services', '/services'), (s['name'], path)]
+    note = f'<p class="muted">{s["note"]}</p>' if s['note'] else ''
+    rel = [f'<a href="/{r}">{E(BY[r]["name"])}</a>' for r in s['related']]
+    groups = ''
+    for i, (gid, name, answer, offers, link) in enumerate(s['groups']):
+        more = f'<div class="cta-row"><a class="btn pri" href="{link[0]}">{E(link[1])} {ic("plus")}</a></div>' if link else ''
+        groups += f'''<section class="sec light{" alt" if i % 2 else ""}" id="{gid}"><div class="wrap">
+<div class="sec-head"><h2 class="h2" data-words>{E(name)}</h2><p class="muted">{E(answer)}</p></div>
+{offers_html(offers)}{more}</div></section>
+'''
+    def offer(t, d): return {'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': t, 'description': d}}
+    catalog = [offer(t, d) for t, d in s['offers']] + [offer(g[1], g[2]) for g in s['groups']]
+    service = {'@type': 'Service', '@id': SITE + path + '#service', 'name': s['name'], 'serviceType': s['name'], 'alternateName': list(s['aka']), 'description': s['answer'],
+               'provider': {'@id': ORG}, 'areaServed': ['India', 'Worldwide'], 'url': SITE + path,
+               'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': s['name'], 'itemListElement': catalog}}
+    graph = [org_node(), page_node(path, s['title'], s['desc']), crumbs_node(items), faq_node(s['faq']), service]
     html = head(path, s['title'], s['desc'], graph, svc=s['slug'], key=s['practice']) + f'''<main id="main">
 {phero(items, P['name'], s['name'], s['answer'])}
 <section class="sec light"><div class="wrap two">
-<div><p class="kicker">Overview</p><h2 class="h2" data-words>{E(s['short'])}</h2></div>
-<div><p class="big">{E(s['intro'])}</p>
-<dl class="glance" data-r><div><dt>Practice</dt><dd><a href="{PP[s['practice']]}">{E(P['name'])}</a></dd></div><div><dt>Best for</dt><dd>{E(s['desc'])}</dd></div><div><dt>Engagement</dt><dd>Fixed-scope project or dedicated team, after a free discovery call</dd></div></dl></div></div></section>
+<div><p class="kicker">At a glance</p><h2 class="h2" data-words>{E(s['short'])}</h2></div>
+<div><p class="big">{E(s['intro'])}</p>{note}
+<dl class="glance" data-r><div><dt>Tools</dt><dd>{E(', '.join(s['stack']))}</dd></div><div><dt>How we work</dt><dd>A fixed-scope project, after a free discovery call. <a href="/about#process">See the steps</a></dd></div></dl></div></div></section>
 <section class="sec light alt"><div class="wrap">
-<div class="sec-head"><p class="kicker">What we offer</p><h2 class="h2" data-words>What {E(s['name'])} includes</h2></div>
-<ol class="offers">{offers}</ol></div></section>
-<section class="sec dark proc"><div class="wrap two">
-<div class="sticky"><p class="kicker">How it runs</p><h2 class="h2" data-words>How we deliver {E(s['name'].split(' &')[0].split(',')[0])}</h2><p class="muted">Demos every two weeks, and everything we build lives in your accounts from day one.</p></div>
-{rail(steps)}</div></section>
-<section class="sec light"><div class="wrap two">
-<div><p class="kicker">Tools</p><h2 class="h2" data-words>Platforms and tools we use</h2><p class="muted">We pick tools for your team and budget, not out of habit. These are the ones we use most for this work.</p></div>
-<ul class="chips" data-r>{stack}</ul></div></section>
-{faq_html(s['faq'], s['name'] + ': common questions')}
-<section class="sec light"><div class="wrap"><div class="sec-head"><p class="kicker">Related</p><h2 class="h2" data-words>Often paired with</h2></div><div class="cards three">{rel}</div></div></section>
-{cta_band('Talk to us about ' + s['name'].lower().replace('ai ', 'AI ').replace('ui', 'UI').replace('ux', 'UX').replace('qa ', 'QA ').replace('erp', 'ERP').replace('crm', 'CRM').replace('devops', 'DevOps').replace('cloudops', 'CloudOps'))}
+<div class="sec-head"><p class="kicker">What we do</p><h2 class="h2" data-words>What you get</h2></div>
+{offers_html(s['offers'])}</div></section>
+{groups}<section class="sec light{" alt" if len(s['groups']) % 2 else ""}"><div class="wrap two"><div><p class="kicker">FAQ</p><h2 class="h2" data-words>Common questions</h2><p class="muted">Works well with {rel[0]}, {rel[1]} and {rel[2]}.</p></div>{qas(s['faq'])}</div></section>
+{cta_band()}
 </main>
 ''' + footer()
     write(path, html, s['title'], s['desc'])
 
-def practice_page(p):
-    P = PRACTICES[p]
-    path = PP[p]
-    ss = [s for s in S if s['practice'] == p]
-    items = [('Home', '/'), ('Services', '/services'), (P['name'], path)]
-    faq = [s['faq'][0] for s in ss][:6]
-    cards = ''.join(svc_card(s) for s in ss)
-    prin = ''.join(f'<li data-r><h3>{E(t)}</h3><p>{E(d)}</p></li>' for t, d in PRINCIPLES)
-    graph = [org_node(), page_node(path, P['title'], P['desc'], 'CollectionPage'), crumbs_node(items), faq_node(faq),
-             {'@type': 'ItemList', 'name': P['name'], 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': SITE + '/' + s['slug'], 'name': s['name']} for i, s in enumerate(ss)]}]
-    html = head(path, P['title'], P['desc'], graph, key=p) + f'''<main id="main">
-{phero(items, 'Practice', P['h1'], P['answer'])}
-<section class="sec light"><div class="wrap two"><div><p class="kicker">{E(P['name'])}</p><h2 class="h2" data-words>What this practice covers</h2></div>
-<div><p class="big">{E(P['lead'])}</p><ul class="prin light-prin">{prin}</ul></div></div></section>
-<section class="sec light alt"><div class="wrap"><div class="sec-head"><p class="kicker">Services</p><h2 class="h2" data-words>{len(ss)} services in {E(P['name'])}</h2></div><div class="cards three">{cards}</div></div></section>
-{faq_html(faq, P['name'] + ': common questions')}
-{cta_band()}
-</main>
-''' + footer()
-    write(path, html, P['title'], P['desc'])
-
 def services_hub():
     path = '/services'
-    title = 'Technology Services: AI, Software, Cloud | IVIA Technologies'
-    desc = 'All 20 IVIA Technologies services across AI & agents, technology services and commerce, each with its own page and FAQ.'
+    title = 'AI, Commerce, App & Try-On Services | IVIA Technologies'
+    desc = f'All {len(S)} IVIA Technologies services: AI agents, commerce, websites and apps, UX design, and virtual try-on, AR and VR, each with its own page.'
     items = [('Home', '/'), ('Services', path)]
     groups = ''
-    for p, P in PRACTICES.items():
-        groups += f'<section class="sec light{" alt" if p == "engineering" else ""}" id="{p}"><div class="wrap"><div class="sec-head row"><div><p class="kicker">{ic(P["icon"])} Practice</p><h2 class="h2" data-words>{E(P["name"])}</h2><p class="muted">{E(P["answer"])}</p></div><a class="link" href="{PP[p]}">Practice overview {ic("arrow")}</a></div><div class="cards three">{"".join(svc_card(s) for s in S if s["practice"] == p)}</div></div></section>'
+    for i, (p, P) in enumerate(PRACTICES.items()):
+        groups += f'<section class="sec light{" alt" if i % 2 else ""}" id="{p}"><div class="wrap"><div class="sec-head"><h2 class="h2" data-words>{E(P["name"])}</h2><p class="muted">{E(P["answer"])}</p></div><div class="cards">{"".join(svc_card(s) for s in S if s["practice"] == p)}</div></div></section>'
     graph = [org_node(), page_node(path, title, desc, 'CollectionPage'), crumbs_node(items),
              {'@type': 'ItemList', 'name': 'IVIA Technologies services', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': SITE + '/' + s['slug'], 'name': s['name']} for i, s in enumerate(S)]}]
     html = head(path, title, desc, graph, key='services') + f'''<main id="main">
-{phero(items, 'Services', 'Everything it takes to build and run software', f'IVIA Technologies offers {len(S)} services in three practices: AI & Agents, Technology Services (strategy to support) and Commerce engineering.', ctas=False, extra='<div class="jump" data-r>' + ''.join(f'<a href="#{p}">{ic(P["icon"])}{E(P["name"])}</a>' for p, P in PRACTICES.items()) + '</div>')}
+{phero(items, 'Services', 'What we build', f'{len(S)} services in three groups. Pick one, or tell us the problem and we will point you to the right one.', ctas=False, extra='<div class="jump" data-r>' + ''.join(f'<a href="#{p}">{ic(P["icon"])}{E(P["name"])}</a>' for p, P in PRACTICES.items()) + '</div>')}
 {groups}
 {cta_band()}
 </main>
@@ -346,12 +342,12 @@ def services_hub():
 def work_page():
     path = '/work'
     title = 'Work: Products & Sample Engagements | IVIA Technologies'
-    desc = 'Products the IVIA group has built and run, plus sample engagements that show how we approach AI, cloud and commerce projects.'
+    desc = 'Products the IVIA group has built and run, plus sample engagements that show how we approach AI and commerce projects.'
     items = [('Home', '/'), ('Work', path)]
     cards = ''.join(work_card(w) for w in WORK)
     graph = [org_node(), page_node(path, title, desc, 'CollectionPage'), crumbs_node(items)]
     html = head(path, title, desc, graph, key='work') + f'''<main id="main">
-{phero(items, 'Work', 'Built and run by us', 'These are products the IVIA group built and runs itself, plus sample engagements that show how we would approach common projects.', ctas=False)}
+{phero(items, 'Work', 'Built and run by us', 'Products and prototypes the IVIA group built itself, plus sample engagements that show how we would approach common projects.', ctas=False)}
 <section class="sec light"><div class="wrap"><p class="note" data-r>Sample engagements are illustrations of our approach, not client case studies. Ask us for references relevant to your project.</p><div class="cards three">{cards}</div></div></section>
 {cta_band()}
 </main>
@@ -364,15 +360,12 @@ def about_page():
     desc = 'Who we are, how we work and how IVIA Technologies fits with IVIA Marketing and IVIA Studio in the IVIA Solutions group.'
     items = [('Home', '/'), ('About', path)]
     prin = ''.join(f'<li data-r><h3>{E(t)}</h3><p>{E(d)}</p></li>' for t, d in PRINCIPLES)
-    inds = ''.join(f'<li data-r>{E(n)}</li>' for n in INDUSTRIES)
-    graph = [org_node(), page_node(path, title, desc, 'AboutPage'), crumbs_node(items), faq_node(HOME_FAQ)]
+    graph = [org_node(), page_node(path, title, desc, 'AboutPage'), crumbs_node(items)]
     html = head(path, title, desc, graph, key='about') + f'''<main id="main">
 {phero(items, 'About', 'Engineers who stay for the running, not just the launch', SUMMARY, ctas=False)}
 <section class="sec light"><div class="wrap two"><div><p class="kicker">Principles</p><h2 class="h2" data-words>How we work with you</h2></div><ul class="prin light-prin">{prin}</ul></div></section>
-<section class="sec dark proc"><div class="wrap two"><div class="sticky"><p class="kicker">Process</p><h2 class="h2" data-words>Five steps, every project</h2></div>{rail(PROCESS_HOME)}</div></section>
-<section class="sec light alt"><div class="wrap"><div class="sec-head"><p class="kicker">Industries</p><h2 class="h2" data-words>Sectors we build for</h2></div><ul class="inds light-inds">{inds}</ul></div></section>
+<section class="sec dark proc" id="process"><div class="wrap two"><div class="sticky"><p class="kicker">Process</p><h2 class="h2" data-words>Five steps, every project</h2></div>{rail(PROCESS_HOME)}</div></section>
 {group_strip()}
-{faq_html(HOME_FAQ, 'About us: common questions')}
 {cta_band()}
 </main>
 ''' + footer()
@@ -407,14 +400,14 @@ def contact_page():
 
 def blog_index():
     path = '/blog/'
-    title = 'Insights: AI, Cloud & Commerce Guides | IVIA Technologies'
-    desc = 'Practical guides from IVIA Technologies engineers on AI agents, cloud migration, commerce platforms and building software.'
+    title = 'Insights: AI, Commerce & Software Guides | IVIA Technologies'
+    desc = 'Practical guides from IVIA Technologies engineers on AI agents, online commerce, data rules and building software.'
     items = [('Home', '/'), ('Insights', path)]
     graph = [org_node(), page_node(path, title, desc, 'CollectionPage'), crumbs_node(items),
              {'@type': 'Blog', 'name': 'IVIA Technologies Insights', 'url': SITE + path, 'publisher': {'@id': ORG},
               'blogPost': [{'@type': 'BlogPosting', 'headline': b['title'], 'url': SITE + '/blog/' + b['slug']} for b in BLOG]}]
     html = head(path, title, desc, graph, key='blog') + f'''<main id="main">
-{phero(items, 'Insights', 'Practical guides from our engineers', 'Short, plain-language articles on choosing, building and running software, AI and cloud systems.', ctas=False)}
+{phero(items, 'Insights', 'Practical guides from our engineers', 'Short, plain-language articles on choosing, building and running software, AI and online stores.', ctas=False)}
 <section class="sec light"><div class="wrap"><div class="cards three">{"".join(post_card(b) for b in BLOG)}</div></div></section>
 {cta_band()}
 </main>
@@ -519,9 +512,10 @@ def chat_kb():
         if act: e['act'] = act
         E2.append(e)
     for s in S:
-        kw = ' '.join([s['name'], s['slug'].replace('-', ' '), s['short'], ' '.join(t for t, _ in s['offers']), ' '.join(s['stack'])]).lower()
+        kw = ' '.join([s['name'], s['slug'].replace('-', ' '), s['short'], ' '.join(t for t, _ in s['offers']), ' '.join(s['stack']), ' '.join(s['aka']),
+                       ' '.join(g[1] + ' ' + ' '.join(t for t, _ in g[3]) for g in s['groups'])]).lower()
         add('svc_' + s['slug'], s['name'], kw, ['what is ' + s['name'].lower(), s['name'].lower(), 'do you do ' + s['name'].lower()],
-            f"{s['answer']}\n{s['intro']}\nWhat it includes: " + '; '.join(t for t, _ in s['offers']) + f".\nMore on the [{s['name']}](/{s['slug']}) page.",
+            f"{s['answer']}\n{s['intro']}\nWhat it includes: " + '; '.join([t for t, _ in s['offers']] + [g[1] for g in s['groups']]) + f".\nMore on the [{s['name']}](/{s['slug']}) page.",
             [s['faq'][0][0], s['faq'][1][0], 'lead:Talk to the team'], '/' + s['slug'], s['name'])
         E2[-1]['svc'] = s['slug']
         for i, (q, a) in enumerate(s['faq']):
@@ -529,64 +523,87 @@ def chat_kb():
             E2[-1]['svc'] = s['slug']
     for p, P in PRACTICES.items():
         names = ', '.join(s['name'] for s in S if s['practice'] == p)
-        add('pr_' + p, P['name'], P['name'].lower() + ' practice ' + names.lower(), [P['name'].lower(), P['name'].lower() + ' services'],
+        add('pr_' + p, P['name'], P['name'].lower() + ' ' + names.lower(), [P['name'].lower(), P['name'].lower() + ' services'],
             f"{P['answer']} Services: {names}.", [s['name'] for s in S if s['practice'] == p][:3], PP[p], P['name'])
     add('about', 'About IVIA Technologies', 'about who are you company what do you do services offer ivia technologies tech',
         ['what do you do', 'who are you', 'what is ivia technologies', 'what services do you offer'],
-        SUMMARY + '\nWe work in three practices: **AI & Agents**, **Technology Services** and **Commerce**. See [all services](/services).',
-        ['AI agents', 'Cloud migration', 'How do projects work?', 'lead:Talk to the team'], '/services', 'All services')
+        SUMMARY + '\nSee [all services](/services).',
+        ['AI agents', 'Virtual try-on', 'How do projects work?', 'lead:Talk to the team'], '/services', 'All services')
     for q, a in HOME_FAQ:
         add('home_' + re.sub(r'\W+', '_', q.lower())[:30], '', q.lower(), [q.lower().rstrip('?')], a, ['What services do you offer?', 'lead:Talk to the team'])
-    add('pricing', 'Pricing', 'pricing cost price quote budget how much rates estimate fixed monthly',
+    add('pricing', 'Pricing', 'pricing cost price quote budget how much rates estimate fixed',
         ['how much does it cost', 'what are your prices', 'pricing'],
-        'Every project is scoped and quoted after a free discovery call, because cost depends on scope, team and timeline. We work as a **fixed-scope project** or a **dedicated team billed monthly**. Share a short brief and we will reply with questions and a first idea of scope.',
+        'Every project is scoped and quoted after a free discovery call, because cost depends on scope and timeline. We work as a **fixed-scope project**. Share a short brief and we will reply with questions and a first idea of scope.',
         ['How do projects work?', 'lead:Get a quote'], '/contact', 'Contact', 'lead')
     add('process', 'How we work', 'process how work engagement steps timeline sprint demo discovery start',
         ['how do projects work', 'what is your process', 'how do we start'],
         'Five steps: ' + '; '.join(f'**{t}**: {d}' for _, t, d in PROCESS_HOME), ['How much does it cost?', 'lead:Start a project'], '/about', 'About us')
-    add('contact', 'Contact', 'contact email phone whatsapp call reach talk human team',
-        ['how do i contact you', 'phone number', 'email address'],
+    add('contact', 'Contact', 'contact email phone whatsapp call reach talk human team support existing client',
+        ['how do i contact you', 'phone number', 'email address', 'support', 'i need support', 'how do i get support', 'customer support', 'contact support', 'i need support with my site', 'i need support with my website', 'existing client', 'i am an existing client', 'help with my project'],
         f'Email **{EMAIL}** for new projects, **{SUPPORT}** if you are an existing client, or WhatsApp/call **{PHONE}**. You can also use the [contact form](/contact).',
         ['lead:Leave my details', 'wa:Chat on WhatsApp'], '/contact', 'Contact')
     add('group', 'IVIA group', 'ivia solutions group marketing studio sister companies ads website store seo',
         ['are you related to ivia marketing', 'what is ivia studio', 'ivia solutions'],
-        'IVIA Technologies is part of the **IVIA Solutions** group ([iviasolutions.in](https://www.iviasolutions.in)). **IVIA Marketing** ([marketing.iviasolutions.in](https://marketing.iviasolutions.in)) runs ads, SEO and growth. **IVIA Studio** ([studio.iviasolutions.in](https://studio.iviasolutions.in)) builds websites and online stores for growing brands. We handle software engineering, AI, cloud and data.',
+        'IVIA Technologies is part of the **IVIA Solutions** group ([iviasolutions.in](https://www.iviasolutions.in)). **IVIA Marketing** ([marketing.iviasolutions.in](https://marketing.iviasolutions.in)) runs ads, SEO and growth. **IVIA Studio** ([studio.iviasolutions.in](https://studio.iviasolutions.in)) builds marketing websites, Shopify and WooCommerce stores, and chat, voice and WhatsApp assistants. We build AI agents, commerce systems, custom websites and apps, and virtual try-on, AR and VR.',
         ['What do you do?', 'Do you run ads?'])
     add('ads', 'Ads and marketing', 'ads advertising marketing meta google amazon campaigns social media seo geo ranking',
         ['do you run ads', 'do you do seo', 'do you do marketing'],
-        'Ad campaigns, SEO and GEO programmes are run by our sister company **IVIA Marketing** ([marketing.iviasolutions.in](https://marketing.iviasolutions.in)). We build the engineering side: tracking, data pipelines, technical SEO and structured data for AI search (GEO). See [Revenue Science & Commerce Data](/commerce-growth).',
-        ['Commerce data', 'Talk to IVIA Marketing'])
+        'Ad campaigns, SEO and GEO programmes are run by our sister company **IVIA Marketing** ([marketing.iviasolutions.in](https://marketing.iviasolutions.in)). We build the sales dashboards, recommendations and loyalty features behind the shop. See [Commerce Data & Personalisation](/commerce-growth).',
+        ['Commerce data', 'Are you related to IVIA Marketing?'])
     add('website', 'Websites', 'website site landing page wordpress shopify small business store',
-        ['can you build a website', 'i need a website'],
-        'For marketing websites and online stores for small and growing brands, our sister **IVIA Studio** ([studio.iviasolutions.in](https://studio.iviasolutions.in)) is the best fit. For web apps, portals, SaaS and larger integrated commerce, see [Web & Product Engineering](/product-engineering) and [Customer Experience & Storefronts](/commerce-experience).',
-        ['Web & Product Engineering', 'Storefronts'])
+        ['can you build a website', 'i need a website', 'do you build websites', 'do you make websites', 'website', 'shopify store'],
+        'Yes. For a marketing website, a landing page or a Shopify or WooCommerce store, our sister **IVIA Studio** ([studio.iviasolutions.in/build](https://studio.iviasolutions.in/build)) is the best fit. For custom websites, customer portals, web apps and SaaS, see [Websites & Web Apps](/product-engineering). For large or connected shops, see [Online Stores & Storefronts](/commerce-experience).',
+        ['Websites & Web Apps', 'Online Stores & Storefronts'])
+    add('assistants', 'Chat, voice and WhatsApp assistants', 'whatsapp bot chatbot voice agent phone call answer website assistant widget',
+        ['whatsapp bot', 'do you build whatsapp bots', 'voice agent', 'website chatbot', 'chatbot for my website'],
+        'Chat, voice and WhatsApp assistants for a website are built by our sister **IVIA Studio** ([studio.iviasolutions.in/ai](https://studio.iviasolutions.in/ai)). We build assistants that work inside your own app or company documents: see [Generative AI Apps & Chatbots](/generative-ai).',
+        ['AI agents', 'lead:Talk to the team'])
+    add('crm', 'Custom CRMs', 'crm customer relationship leads bookings follow up pipeline contacts database',
+        ['do you do crm', 'crm', 'can you build a crm', 'do you build crms', 'custom crm', 'i need a crm', 'crm for my restaurant'],
+        'Yes. We build custom CRMs shaped around how your team works: customers, bookings, orders and follow-ups on one screen, on web and phone, and linked to WhatsApp if you need it. We do not set up Salesforce or HubSpot.',
+        ['lead:Tell us what you need', 'wa:Ask on WhatsApp'], '/product-engineering', 'Websites & Web Apps')
+    # merged on 24 Dec 2026: people still ask for these, so the chat must say no plainly
+    add('not_offered', 'Work we do not offer', 'cloud migration hosting move aws azure gcp devops cloudops kubernetes terraform server infrastructure cybersecurity security audit penetration iso soc compliance salesforce hubspot zoho erp sap odoo dynamics implementation helpdesk managed enterprise architecture legacy modernisation iot sensors devices sre dedicated team developers programmers staff augmentation outsourcing fractional cto qa testing only',
+        ['do you do cloud', 'do you do cloud migration', 'cloud migration', 'cloud services', 'do you do devops', 'devops', 'do you do security', 'do you do cybersecurity', 'cybersecurity', 'penetration testing',
+         'do you do salesforce', 'salesforce', 'do you do erp', 'do you do iot', 'do you do it support', 'it support', 'it support services', 'do you offer it support', 'do you offer it support services', 'dedicated teams', 'can you give us a dedicated team',
+         'can you migrate us to aws', 'can you move us to aws', 'aws migration', 'can you set up hubspot', 'hubspot setup', 'can you set up salesforce', 'devops engineer', 'i need a devops engineer', 'do you do cloud and security', 'do you do cloud security'],
+        'No, that is not a service we offer. We build AI agents, online commerce, websites and apps, and virtual try-on, AR and VR. Hosting, testing and safe set-up come with the things we build, but we do not sell cloud, security, Salesforce, ERP or IT support work by itself. Tell us what you need and we will say honestly if we can help.',
+        ['What do you do?', 'lead:Tell us what you need', 'wa:Ask on WhatsApp'], '/services', 'All services')
+    add('data_safety', 'How we handle your data', 'data protection protect safe private privacy',
+        ['data security', 'is our data safe', 'how do you protect our data', 'how do you keep our data safe', 'how is our data protected'],
+        'In AI work we use business versions of the models that do not train on your data, and we mask sensitive details. AI agents get the least access they need, risky actions need approval, and every step is logged. In checkout work, card data never touches your servers. We are happy to sign an NDA before you share details. We do not sell security work by itself.',
+        ['Can our data stay private?', 'lead:Talk to the team'], '/ai-agents', 'AI Agents')
+    add('prototype', 'Jewellery try-on prototype', 'try on demo prototype jewellery earrings necklace ring camera live see example vto',
+        ['can i try the jewellery try on', 'try on demo', 'show me the try on', 'jewellery try on'],
+        'Yes. We built our own jewellery try-on: earrings, necklaces and rings on your own camera, with no app. It is a working prototype with sample pieces, not a finished product. [Open the prototype](https://projects.iviasolutions.in/jewellery).',
+        ['Does virtual try-on show the right size and fit?', 'lead:Talk to the team'], '/virtual-try-on', 'Virtual Try-On, AR & VR')
     add('work', 'Work', 'work portfolio case studies examples clients projects built references',
         ['show me your work', 'case studies', 'who are your clients'],
-        'See the [work page](/work): products the IVIA group built and runs (BidVista, the Ivvy assistant, the IVIA websites) plus clearly labelled sample engagements. Ask us for references relevant to your project.',
+        'See the [work page](/work): products the IVIA group built (BidVista, the Ivvy assistant, the IVIA websites), our jewellery try-on prototype, and clearly labelled sample engagements. Ask us for references relevant to your project.',
         ['lead:Ask for references'], '/work', 'Work')
     add('location', 'Location', 'where located based india office city country remote worldwide usa uk uae timezone',
         ['where are you based', 'do you work with international clients'],
         'We are based in India and work remotely with teams in India and worldwide, over video calls, WhatsApp and email.', ['How do projects work?'])
     add('ownership', 'Ownership', 'own code ip intellectual property source code handover nda confidentiality',
         ['who owns the code', 'will you sign an nda'],
-        'You own the code, data, designs and cloud accounts from day one, and we hand over documentation. We are happy to sign an NDA before you share details.', ['How do projects work?'])
+        'You own the code, data, designs and accounts from day one, and we hand over documentation. We are happy to sign an NDA before you share details.', ['How do projects work?'])
     add('hiring', 'Careers', 'job jobs career careers hiring vacancy internship join work for you',
         ['are you hiring', 'jobs'],
         f'Send your CV and a line about what you would like to work on to **{EMAIL}** with "Careers" in the subject.', [])
     kb = {'v': 1, 'stop': STOP,
           'syn': {'genai': 'generative ai', 'llm': 'generative ai model', 'gpt': 'generative ai', 'chatgpt': 'generative ai chatbot', 'bot': 'chatbot agent',
                   'agentic': 'agent', 'agents': 'agent', 'rag': 'retrieval rag', 'ml': 'machine learning', 'bi': 'dashboard analytics',
-                  'aws': 'cloud', 'azure': 'cloud', 'gcp': 'cloud google', 'k8s': 'kubernetes', 'ci': 'ci cd', 'cicd': 'ci cd',
+                  'aws': 'cloud', 'azure': 'cloud', 'gcp': 'cloud', 'k8s': 'kubernetes', 'vto': 'try', 'tryon': 'try', 'ar': 'augmented reality', 'vr': 'virtual reality', 'spectacles': 'glasses', 'jewelry': 'jewellery', 'makeup': 'make try',
                   'app': 'mobile app', 'ios': 'mobile app', 'android': 'mobile app', 'saas': 'saas platform', 'mvp': 'mvp',
-                  'erp': 'erp', 'crm': 'crm', 'ecommerce': 'commerce', 'shop': 'commerce store', 'testing': 'qa test',
+                  'erp': 'erp', 'crm': 'crm', 'ecommerce': 'commerce', 'shop': 'commerce store',
                   'security': 'cybersecurity security', 'cyber': 'cybersecurity', 'pentest': 'penetration', 'ux': 'ux design', 'ui': 'ui design',
                   'price': 'pricing', 'cost': 'pricing', 'costs': 'pricing', 'quote': 'pricing', 'budget': 'pricing', 'kitna': 'pricing'},
           'entries': E2,
-          'start': {'default': ['What do you do?', 'AI agents', 'Cloud migration', 'How much does it cost?'],
+          'start': {'default': ['What do you do?', 'AI agents', 'Virtual try-on', 'How much does it cost?'],
                     **{s['slug']: [s['faq'][0][0], s['faq'][1][0], 'lead:Talk to the team'] for s in S},
                     **{p: [s['name'] for s in S if s['practice'] == p][:3] for p in PRACTICES},
                     'contact': ['How do projects work?', 'Who owns the code?', 'lead:Leave my details']},
-          'fallback': {'tech': 'I am not sure about that one. I can explain any of our services (AI, software, cloud, data, security, commerce), how projects work, or pass your question to the team.',
+          'fallback': {'tech': 'I am not sure about that one. I can explain any of our services (AI agents, commerce, websites and apps, try-on, AR and VR), how projects work, or pass your question to the team.',
                        'ivia': 'I am not sure about that one. Ask me about our services, or talk to the team on WhatsApp.'},
           'svcNames': {s['slug']: s['name'] for s in S}}
     js = '/* IVIA Technologies chat knowledge base. Generated by build/build.py: edit content.py, not this file. */\nwindow.IVIA_KB = ' + json.dumps(kb, ensure_ascii=False) + ';\n'
@@ -594,9 +611,8 @@ def chat_kb():
 
 if __name__ == '__main__':
     home(); services_hub()
-    for p in PRACTICES: practice_page(p)
     for s in S: service_page(s)
     work_page(); about_page(); contact_page(); blog_index()
     for b in BLOG: blog_post(b)
-    privacy_page(); not_found(); seo_files(); chat_kb()
-    print(len(PAGES), 'pages')
+    privacy_page(); not_found(); redirects(); seo_files(); chat_kb()
+    print(len(PAGES), 'pages,', len(REDIRECTS), 'redirects')

@@ -414,21 +414,6 @@
     });
   });
 
-  /* ---------- dot-grid spotlight follows the pointer (drifts by itself on touch screens) */
-  safe(function () {
-    var sec = $('.spot'); if (!sec) return;
-    var dots = $('.spot-dots', sec);
-    var setP = function (x, y) { dots.style.setProperty('--mx', x + 'px'); dots.style.setProperty('--my', y + 'px'); };
-    if (!touch) {
-      sec.addEventListener('pointermove', function (e) { var r = sec.getBoundingClientRect(); setP(e.clientX - r.left, e.clientY - r.top); });
-      return;
-    }
-    if (calm) return;
-    var raf = 0, t0 = 0;
-    function f(now) { if (!t0) t0 = now; var t = (now - t0) / 1000, r = sec.getBoundingClientRect(); setP(r.width * (0.5 + 0.38 * Math.sin(t * 0.55)), r.height * (0.5 + 0.32 * Math.sin(t * 0.9 + 1))); raf = requestAnimationFrame(f); }
-    new IntersectionObserver(function (es) { if (es[0].isIntersecting) { if (!raf) raf = requestAnimationFrame(f); } else if (raf) { cancelAnimationFrame(raf); raf = 0; } }).observe(sec);
-  });
-
   /* ---------- border beam: runs on hover; on touch screens it runs on the card in the middle of the screen */
   safe(function () {
     if (!touch || calm || !('IntersectionObserver' in W)) return;

@@ -24,7 +24,7 @@ var IVIA_CHAT = {
   var C = IVIA_CHAT, D = document, W = window;
   if (W.__ivc) return; W.__ivc = 1;
   var SRC = (D.currentScript && D.currentScript.src) || 'chat.js';
-  var KB_URL = SRC.replace(/chat(bot)?\.js(\?.*)?$/, 'chat-kb.js') + '?v=1';
+  var KB_URL = SRC.replace(/chat(bot)?\.js(\?.*)?$/, 'chat-kb.js') + '?v=2';
 
   function start() {
   var body = D.body;
@@ -41,10 +41,10 @@ var IVIA_CHAT = {
 
   var PERS = {
     tech: { name: 'Ivvy <em>by IVIA Technologies</em>', short: 'Ivvy', av: '<span class="eyes"><i></i><i></i></span>', avc: '',
-      hello: "Hi! I'm **Ivvy**, the assistant for IVIA Technologies. Ask me about AI agents, software, cloud, data, security or commerce engineering, or tell me what you want to build.",
-      ph: 'Ask about AI, apps, cloud, data…', tip: "Hi, I'm Ivvy. Planning an AI, software or cloud project? Ask me." },
+      hello: "Hi! I'm **Ivvy**, the assistant for IVIA Technologies. Ask me about AI agents, online stores, websites and apps, or virtual try-on, AR and VR. Or tell me what you want to build.",
+      ph: 'Ask about AI, stores, apps, try-on…', tip: "Hi, I'm Ivvy. Planning an AI agent, a store, an app or a try-on? Ask me." },
     group: { name: 'Ivvy <em>by IVIA Solutions</em>', short: 'Ivvy', av: '<span class="eyes"><i></i><i></i></span>', avc: '',
-      hello: "Hi! I'm **Ivvy**. IVIA Solutions has three companies: **IVIA Marketing** (ads and growth), **IVIA Studio** (websites and stores) and **IVIA Technologies** (software, AI and cloud). Tell me what you need and I'll point you to the right team.",
+      hello: "Hi! I'm **Ivvy**. IVIA Solutions has three companies: **IVIA Marketing** (ads and growth), **IVIA Studio** (websites and stores) and **IVIA Technologies** (AI agents, commerce, apps and try-on). Tell me what you need and I'll point you to the right team.",
       ph: 'Ask Ivvy which IVIA team fits…', tip: "Hi, I'm Ivvy. Not sure which IVIA company you need? Ask me." },
     ivia: { name: 'Ivvy <em>by ivia solutions</em>', short: 'Ivvy', av: '<span class="eyes"><i></i><i></i></span>', avc: '',
       hello: "Hi! I'm **Ivvy**, ivia's assistant. Ask me anything about our services, pricing, results or Bidvista, or tell me what you're trying to grow.",
@@ -249,7 +249,7 @@ var IVIA_CHAT = {
     var chips = (e.chips || []).slice();
     var second = r[1];
     if (second && second.s > best.s * 0.8 && second.e.title && chips.length < 4 && second.s < 100) chips.push(second.e.q && second.e.q[0] ? cap(second.e.q[0]) : second.e.title);
-    return { id: e.id, t: pre + e.a, chips: chips, go: e.link ? { href: e.link, label: e.lt || 'Open page' } : null, lead: e.act === 'lead' ? { offer: true } : null };
+    return { id: e.id, exact: best.s >= 100, t: pre + e.a, chips: chips, go: e.link ? { href: e.link, label: e.lt || 'Open page' } : null, lead: e.act === 'lead' ? { offer: true } : null };
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1) + (/[?.!]$/.test(s) ? '' : '?'); }
   function context(text) {
@@ -340,7 +340,9 @@ var IVIA_CHAT = {
     loadKB().then(function () {
       typing(true);
       var local = localAnswer(text);
-      var p = (AI && !/^(calc_|contact_given)/.test(local.id)) ? aiAnswer(text).catch(function () { return local; }) : Promise.resolve(local);
+      // a plain "do you do cloud?" always gets our own fixed no, never the AI server's guess
+      var own = /^(calc_|contact_given)/.test(local.id) || (local.id === 'not_offered' && local.exact);
+      var p = (AI && !own) ? aiAnswer(text).catch(function () { return local; }) : Promise.resolve(local);
       return p.then(function (ans) {
         var wait = Math.max(0, (ans.ai ? 0 : 450 + Math.min(700, ans.t.length * 2)) - (Date.now() - t0));
         return new Promise(function (res) { setTimeout(function () { res(ans); }, wait); });

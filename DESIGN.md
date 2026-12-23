@@ -17,9 +17,8 @@ Header: brand, nav, live India clock, "Start a project +" and a square menu butt
 - **Mask rise headlines (`[data-words]`):** each word slides up out of a line mask (105% → 0, 1.1 s, stagger 0.07 s). The h1 plays on load, h2s when scrolled to.
 - **Border beam:** conic beam circles cards on hover (centred card on touch).
 - **Velocity marquee:** tech marquee speeds with scroll velocity.
-- **Switchboard:** practice tabs with a spring indicator.
+- **Switchboard:** tabs for the three groups of services with a spring indicator.
 - **Process rail:** scroll-linked progress line.
-- **Dot spotlight:** industries grid lit by the pointer (self-drifting on touch).
 - **Blinds page transition** and `press` squish on buttons.
 
 ## Safety
